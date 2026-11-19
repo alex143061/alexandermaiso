@@ -60,7 +60,10 @@ const DeskCanvas = () => {
         <OrbitControls
           autoRotate
           autoRotateSpeed={0.5}
+          enableRotate
           enableZoom={isMobile ? true : false}
+          enableDamping
+          dampingFactor={0.08}
           maxPolarAngle={Math.PI / 2}
           minPolarAngle={Math.PI / 3}
         />

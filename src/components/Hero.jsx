@@ -16,7 +16,7 @@ import {
 } from "react-icons/bs";
 
 // three.js is heavy - load the hero canvas as a separate chunk.
-const LostProgrammerCanvas = lazy(() => import("./canvas/LostProgrammer"));
+const DeskCanvas = lazy(() => import("./canvas/Desk"));
 
 const Hero = () => {
   const [text, count] = useTypewriter({
@@ -40,7 +40,7 @@ const Hero = () => {
   return (
     <section className="relative w-full h-screen mx-auto z-50">
       <div
-        className={`${styles.paddingX} absolute inset-0 top-[120px] max-w-7xl mx-auto flex flex-row items-start gap-5`}
+        className={`${styles.paddingX} absolute inset-0 top-[120px] max-w-7xl mx-auto flex flex-row items-start gap-5 z-[60] pointer-events-none`}
       >
         <div className="flex flex-col justify-center items-center mt-5">
           <div className="w-5 h-5 rounded-full animate-text bg-gradient-to-r from-teal-500 via-purple-500 to-orange-500"></div>
@@ -73,12 +73,12 @@ const Hero = () => {
       </div>
       <Suspense fallback={null}>
         <div className="hero-canvas-overlay absolute inset-0 z-50">
-          <LostProgrammerCanvas />
+          <DeskCanvas />
         </div>
       </Suspense>
 
 
-      <div className="absolute xs:bottom-10 bottom-32 w-full flex justify-center items-center">
+      <div className="absolute xs:bottom-10 bottom-32 w-full flex justify-center items-center z-[60]">
         <a
           href="#about"
           aria-label="Scroll down to the About section"
@@ -98,7 +98,7 @@ const Hero = () => {
         </a>
       </div>
 
-      <div className="absolute right-2 sm:right-5 top-1/2 -translate-y-1/2 flex flex-col gap-3 sm:gap-5 items-center md:mt-10 mt-5 md:gap-12">
+      <div className="absolute right-2 sm:right-5 top-1/2 -translate-y-1/2 flex flex-col gap-3 sm:gap-5 items-center md:mt-10 mt-5 md:gap-12 z-[60]">
         <a
           href="https://www.linkedin.com/in/alexander-maiso/"
           target="_blank"

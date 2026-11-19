@@ -40,6 +40,10 @@
   pointer-events: none !important;
 }
 
+.hero-canvas-overlay canvas {
+  pointer-events: auto !important;
+}
+
 /* --- Accessibility ------------------------------------------------------ */
 
 /* Keyboard users can jump straight past the navigation to the main content. */
