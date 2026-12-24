@@ -1,10 +1,15 @@
-/** Vercel serverless function: proxies chat requests to Groq. */
+/**
+ * Vercel serverless function: proxies chat requests to Groq.
+ *
+ * No CORS headers on purpose: the site calls this same-origin (/api/chat), and
+ * a wildcard Access-Control-Allow-Origin would let any other website spend this
+ * project's Groq quota from its visitors' browsers.
+ */
 export default async function handler(req, res) {
-  res.setHeader("Access-Control-Allow-Origin", "*");
-  res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
-  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
-  if (req.method === "OPTIONS") return res.status(200).end();
-  if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed. Use POST." });
+  if (req.method !== "POST") {
+    res.setHeader("Allow", "POST");
+    return res.status(405).json({ error: "Method not allowed. Use POST." });
+  }
   
   const groqApiKey = process.env.GROQ_API_KEY;
   if (!groqApiKey) return res.status(500).json({ error: "AI service is not configured. Set GROQ_API_KEY in Vercel." });
@@ -52,13 +57,18 @@ Use these facts when relevant, but do not imply details beyond them. If somethin
       }),
     });
 
-    const data = await response.json();
+    const data = await response.json().catch(() => ({}));
     if (!response.ok) {
       const providerError = typeof data.error?.message === "string"
         ? data.error.message.replaceAll(groqApiKey, "[redacted]").slice(0, 300)
         : response.statusText;
+      // Full details stay in the Vercel logs; visitors get a plain message
+      // instead of provider internals (rate-limit text names the Groq org).
       console.error("Groq API error:", response.status, providerError);
-      return res.status(502).json({ error: `Groq API error (${response.status}): ${providerError}` });
+      const visitorMessage = response.status === 429
+        ? "I'm getting a lot of questions right now. Please try again in a minute."
+        : "The AI could not generate a response. Please try again.";
+      return res.status(502).json({ error: visitorMessage });
     }
 
     const reply = data.choices?.[0]?.message?.content;

@@ -9,10 +9,13 @@ const Stars = (props) => {
     typeof navigator !== "undefined" &&
     typeof navigator.deviceMemory === "number" &&
     navigator.deviceMemory <= 4;
+  // Each star is an (x, y, z) triple, so the buffer length must be a multiple
+  // of 3. 5000/2500 left a partial triple whose NaN made three.js log
+  // "computeBoundingSphere(): Computed radius is NaN" on every page.
   const [sphere] = useState(() =>
     isLowPower
-      ? random.inSphere(new Float32Array(2500), { radius: 1.2 })
-      : random.inSphere(new Float32Array(5000), { radius: 1.2 })
+      ? random.inSphere(new Float32Array(2502), { radius: 1.2 })
+      : random.inSphere(new Float32Array(5001), { radius: 1.2 })
   );
 
   useFrame((state, delta) => {

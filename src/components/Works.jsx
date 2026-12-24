@@ -233,7 +233,10 @@ const ProjectCard = ({
           />
         </button>
 
+        {/* An empty link (href="") would reopen this site in a new tab, so each
+            button only renders when the project actually has that link. */}
         <div className="absolute inset-0 flex gap-2 justify-end m-3 z-20">
+          {source_code_link && (
           <a
             href={source_code_link}
             target="_blank"
@@ -251,6 +254,8 @@ const ProjectCard = ({
               height="21"
             />
           </a>
+          )}
+          {liveUrl && (
           <a
             href={liveUrl}
             target="_blank"
@@ -268,6 +273,7 @@ const ProjectCard = ({
               height="21"
             />
           </a>
+          )}
         </div>
       </div>
 

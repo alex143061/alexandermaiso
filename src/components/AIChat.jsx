@@ -85,10 +85,12 @@ const AIChat = () => {
         body: JSON.stringify({ message: text, history }),
       });
 
-      const data = await response.json();
+      // A timeout or platform error can come back as an HTML page; don't show
+      // visitors a JSON parse error ("Unexpected token '<'…") in that case.
+      const data = await response.json().catch(() => ({}));
 
       if (!response.ok) {
-        throw new Error(data.error || `Server error (${response.status}).`);
+        throw new Error(data.error || "The assistant is unavailable right now. Please try again.");
       }
       if (data.error) {
         throw new Error(data.error);
@@ -97,7 +99,11 @@ const AIChat = () => {
       addMessage("assistant", data.reply || "I'm not sure how to respond to that. 🌠");
     } catch (err) {
       console.error("Chat error:", err);
-      setError(err.message || "Failed to connect. Please try again.");
+      setError(
+        err instanceof TypeError
+          ? "Couldn't reach the assistant. Check your connection and try again."
+          : err.message || "Failed to connect. Please try again."
+      );
     } finally {
       setLoading(false);
     }

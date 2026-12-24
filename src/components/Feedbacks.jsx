@@ -67,23 +67,34 @@ const ImageCarousel = () => {
         Preview.
       </h2>
       <Slider {...settings} aria-label="My certifications">
-        {imageProjects.map((project) => (
+        {imageProjects.map((project) => {
+          const certificate = (
+            <img
+              className=""
+              src={project.image}
+              alt={`${project.title} certificate`}
+              loading="lazy"
+              decoding="async"
+            />
+          );
+          return (
           <div key={project.id} className="carousel-slide">
-            <a href={project.url} target="_blank" rel="noopener noreferrer">
-              <img
-                className=""
-                src={project.image}
-                alt={`${project.title} certificate`}
-                loading="lazy"
-                decoding="async"
-              />
-            </a>
+            {/* Some certificates have no public URL; an empty href would
+                reopen this site in a new tab. */}
+            {project.url ? (
+              <a href={project.url} target="_blank" rel="noopener noreferrer">
+                {certificate}
+              </a>
+            ) : (
+              certificate
+            )}
             <h3 className="text-center mt-5 font-bold text-lg">
               {project.title}
             </h3>
             <p>{project.description}</p>
           </div>
-        ))}
+          );
+        })}
       </Slider>
     </div>
   );

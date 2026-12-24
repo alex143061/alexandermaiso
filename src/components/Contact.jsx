@@ -44,6 +44,13 @@ const Contact = () => {
       )
       .then(
         () => {
+          // The message has reached me at this point, so confirm it and clear the
+          // form right away. The auto-reply is a courtesy: if it fails, the visitor
+          // must not be told their message failed, or they'll send it again.
+          setLoading(false);
+          alert("Thank you. I will get back to you as soon as possible.");
+          setForm({ name: "", email: "", message: "" });
+
           // Send Auto-Reply to the User
           emailjs
             .send(
@@ -58,18 +65,7 @@ const Contact = () => {
               },
               import.meta.env.VITE_APP_EMAILJS_PUBLIC_KEY
             )
-            .then(
-              () => {
-                setLoading(false);
-                alert("Thank you. I will get back to you as soon as possible.");
-                setForm({ name: "", email: "", message: "" });
-              },
-              (error) => {
-                setLoading(false);
-                console.error(error);
-                alert("Oops, something went wrong with the auto-reply.");
-              }
-            );
+            .catch((error) => console.error("Auto-reply failed:", error));
         },
         (error) => {
           setLoading(false);

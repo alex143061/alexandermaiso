@@ -10,7 +10,9 @@ const Desk = ({ isMobile }) => {
   return (
     <primitive
       object={desk.scene}
-      scale={isMobile ? 0.32 : 0.46}
+      // On narrow portrait screens 0.32 pushed the rotating room past the
+      // left edge and under the social icons.
+      scale={isMobile ? 0.26 : 0.46}
       position={[0, isMobile ? -1.2 : -1.6, 0]}
       rotation={[0, Math.PI, 0]}
     />

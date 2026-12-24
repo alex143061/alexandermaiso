@@ -1,5 +1,5 @@
-import React, { Suspense, lazy } from "react";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import React, { Suspense, lazy, useEffect } from "react";
+import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 
 import {
   About,
@@ -26,6 +26,21 @@ const Login = lazy(() => import("./pages/Login"));
 const Register = lazy(() => import("./pages/Register"));
 const Dashboard = lazy(() => import("./pages/Dashboard"));
 const Blog = lazy(() => import("./pages/blog"));
+const NotFound = lazy(() => import("./pages/NotFound"));
+
+// #root (not the window) is the page's scroll container, so the browser never
+// resets it between routes: without this, opening the blog from the bottom of
+// the home page would land the visitor at the blog's footer.
+const ScrollToTop = () => {
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    document.getElementById("root")?.scrollTo({ top: 0, behavior: "instant" });
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }, [pathname]);
+
+  return null;
+};
 
 const RouteFallback = () => (
   <div
@@ -76,6 +91,7 @@ const Home = () => {
 const App = () => {
   return (
     <BrowserRouter>
+      <ScrollToTop />
       <a href="#main-content" className="skip-link">
         Skip to main content
       </a>
@@ -125,6 +141,10 @@ const App = () => {
               </div>
             }
           />
+
+          {/* Any other URL: every path now serves the app (see vercel.json), so
+              unknown ones need a real "not found" page instead of a blank screen. */}
+          <Route path="*" element={<NotFound />} />
         </Routes>
       </Suspense>
       <AIChat />

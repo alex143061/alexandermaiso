@@ -24,14 +24,16 @@ const GradientButton = ({ onClick, iconPath, label, downloadLink }) => {
     </span>
   );
 
+  // A link styled as a button: nesting a <button> inside an <a> is invalid HTML
+  // and makes keyboard users tab through the same control twice.
   return downloadLink ? (
-    <a href={downloadLink} download>
-      <button
-        className="abhishek-btn font-medium cursor-pointer border-[1px]"
-        onClick={onClick}
-      >
-        {buttonContent}
-      </button>
+    <a
+      href={downloadLink}
+      download
+      onClick={onClick}
+      className="abhishek-btn inline-block font-medium cursor-pointer border-[1px]"
+    >
+      {buttonContent}
     </a>
   ) : (
     <button
@@ -45,15 +47,15 @@ const GradientButton = ({ onClick, iconPath, label, downloadLink }) => {
 
 // 🔥 Super Saiyan Fire-Like CRUD Button
 const CrudButton = ({ onClick }) => (
-  <Link to="/login" onClick={onClick}>
-    <button className="fire-button">CRUD</button>
+  <Link to="/login" onClick={onClick} className="fire-button inline-block">
+    CRUD
   </Link>
 );
 
 // 🔥 Matching Blog Button
 const BlogsButton = ({ onClick }) => (
-  <Link to="/blog" onClick={onClick}>
-    <button className="fire-button">Blog</button>
+  <Link to="/blog" onClick={onClick} className="fire-button inline-block">
+    Blog
   </Link>
 );
 
@@ -304,28 +306,35 @@ const Navbar = () => {
     }
   };
 
+  // The page scrolls inside #root (html/body/#root are height:100% with
+  // overflow-x:hidden), so window "scroll" never fires — listen on #root too.
   useEffect(() => {
+    const root = document.getElementById("root");
     const handleScroll = () => {
-      const scrollTop = window.scrollY;
-      setScrolled(scrollTop > 100);
+      setScrolled((root?.scrollTop ?? 0) > 100 || window.scrollY > 100);
     };
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
+    handleScroll();
+    root?.addEventListener("scroll", handleScroll, { passive: true });
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => {
+      root?.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("scroll", handleScroll);
+    };
   }, []);
 
   return (
     <>
       <nav
-        className={`${styles.paddingX} w-full flex items-center py-5 fixed top-0 z-20 ${
-          scrolled && !toggle ? "backdrop-blur-sm" : "bg-transparent"
+        className={`${styles.paddingX} w-full flex items-center py-5 fixed top-0 z-20 transition-colors duration-300 ${
+          scrolled && !toggle ? "bg-primary/70 backdrop-blur-md" : "bg-transparent"
         }`}
       >
         <div className="w-full flex justify-between items-center max-w-7xl mx-auto">
-          <div
-            className="flex items-center cursor-pointer"
+          <Link
+            to="/"
+            className="flex items-center cursor-pointer rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-400"
             onClick={() => {
               setActive("");
-              navigate("/");
               const root = document.getElementById("root");
               if (root) {
                 root.scrollTo({ top: 0, behavior: "smooth" });
@@ -337,26 +346,27 @@ const Navbar = () => {
           >
             <img
               src={logo_white}
-              alt="Alexander Maiso logo"
+              alt=""
               aria-hidden="true"
               className="w-12 h-12 sm:w-24 sm:h-24 object-contain"
               width="96"
               height="96"
-              loading="lazy"
             />
             <p className="text-white text-[18px] font-bold flex">
               Alexander Maiso
             </p>
-          </div>
+          </Link>
 
           {/* Desktop Menu */}
           <ul className="list-none hidden lg:flex flex-row items-center gap-10">
-            <GradientButton
-              downloadLink={resume}
-              iconPath="M13 8V2H7v6H2l8 8 8-8h-5zM0 18h20v2H0v-2z"
-              label="View My Resume"
-              onClick={() => setActive("")}
-            />
+            <li>
+              <GradientButton
+                downloadLink={resume}
+                iconPath="M13 8V2H7v6H2l8 8 8-8h-5zM0 18h20v2H0v-2z"
+                label="View My Resume"
+                onClick={() => setActive("")}
+              />
+            </li>
 
             {navLinks.map((nav) => (
               <li
@@ -376,8 +386,12 @@ const Navbar = () => {
                 </a>
               </li>
             ))}
-            <CrudButton />
-            <BlogsButton />
+            <li>
+              <CrudButton />
+            </li>
+            <li>
+              <BlogsButton />
+            </li>
           </ul>
 
           {/* Mobile / Tablet trigger */}
