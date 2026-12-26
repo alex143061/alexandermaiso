@@ -74,15 +74,15 @@
 
 ## Certifications
 
-- Networking Basics (Cisco Networking Academy / Credly)
-- IT Customer Support Basics (Credly)
-- MySQL for Data Science and Analytics (Udemy)
-- Introduction to Cybersecurity Foundations (Coursera)
-- The Foundations of Cybersecurity (Coursera)
-- CRM with HubSpot (Coursera)
-- Google Workspace (Coursera)
-- Introduction to Laravel
-- Machine Learning Seminar
+- Networking Basics (Cisco Networking Academy, March 2025, badge on Credly)
+- Getting started with Google Workspace (Google Cloud on Coursera, 9 courses, November 2024)
+- The Foundations of Cybersecurity (Kennesaw State University on Coursera, September 2024)
+- A Step-by-Step Guide to Image Classification (seminar, University of Mindanao, July 2024)
+- Learn MySQL from scratch for Data Science and Analytics (Udemy, October 2024)
+- Introduction to Cybersecurity Foundations (Infosec on Coursera, September 2024)
+- IT Customer Support Basics (Cisco Networking Academy, April 2025, badge on Credly)
+- Introduction to CRM with HubSpot (Coursera Project Network, September 2024)
+- Introduction to Laravel (seminar, University of Mindanao, July 2024)
 
 ## Frequently Asked Questions
 

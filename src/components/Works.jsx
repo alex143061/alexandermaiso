@@ -5,21 +5,9 @@ import { motion } from "framer-motion";
 import { styles } from "../styles";
 import { github, close } from "../assets";
 import { SectionWrapper } from "../hoc";
-import { projects } from "../constants";
+import { projects, projectId } from "../constants/projects";
 import ProjectSlideshow from "./ProjectSlideshow";
-
-const Tags = ({ tags }) => (
-  <ul className="flex flex-wrap gap-2" aria-label="Built with">
-    {tags.map((tag) => (
-      <li
-        key={tag}
-        className="px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-[12px] leading-[16px] text-[#dfd9ff]"
-      >
-        {tag}
-      </li>
-    ))}
-  </ul>
-);
+import Tags from "./Tags";
 
 const Highlights = ({ items, className = "" }) => (
   <ul className={`space-y-1.5 text-white-100 ${className}`}>
@@ -39,7 +27,7 @@ const linkClass =
 
 // Each button only renders when the project actually has that link.
 const ProjectLinks = ({ project }) => {
-  if (!project.liveUrl && !project.codeUrl) return null;
+  if (!project.liveUrl && !project.codeUrl && !project.articleUrl) return null;
   return (
     <div className="flex flex-wrap gap-3">
       {project.liveUrl && (
@@ -51,6 +39,17 @@ const ProjectLinks = ({ project }) => {
           className={`${linkClass} bg-teal-400 hover:bg-teal-300 text-primary`}
         >
           View live site <span aria-hidden="true">↗</span>
+        </a>
+      )}
+      {project.articleUrl && (
+        <a
+          href={project.articleUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`Read the article about ${project.name} (opens in a new tab)`}
+          className={`${linkClass} bg-teal-400 hover:bg-teal-300 text-primary`}
+        >
+          Read the article <span aria-hidden="true">↗</span>
         </a>
       )}
       {project.codeUrl && (
@@ -131,7 +130,7 @@ const ProjectModal = ({ project, slide, onSlideChange, onClose }) => {
 };
 
 const ProjectShowcase = ({ project, slide, onSlideChange, onOpen, suspended }) => (
-  <article className="bg-tertiary rounded-2xl border border-white/10 p-4 sm:p-7 grid lg:grid-cols-[3fr_2fr] gap-7 lg:gap-9 items-start">
+  <article id={projectId(project)} className="scroll-mt-28 bg-tertiary rounded-2xl border border-white/10 p-4 sm:p-7 grid lg:grid-cols-[3fr_2fr] gap-7 lg:gap-9 items-start">
     <ProjectSlideshow
       images={project.gallery}
       index={slide}
@@ -197,4 +196,4 @@ const Works = () => {
   );
 };
 
-export default SectionWrapper(Works, "");
+export default SectionWrapper(Works, "projects");

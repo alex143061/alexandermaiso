@@ -1,413 +1,452 @@
-import React, { useCallback, useEffect, useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
-import { createPortal } from "react-dom";
-import { motion, AnimatePresence } from "framer-motion";
-import { FiArrowRight, FiArrowUpRight, FiDownload } from "react-icons/fi";
+import React, { useEffect, useRef, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
+import { AnimatePresence, motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "framer-motion";
+import { FiDownload } from "react-icons/fi";
 
-import { styles } from "../styles";
-import { navLinks } from "../constants";
-import resume from "/src/AlexanderMaiso_ComputerEngineer_Resume.pdf";
 import { logo_white } from "../assets";
+import { navLinks } from "../constants";
+import { certificates } from "../constants/certificates";
+import { experiences } from "../constants/experiences";
+import { projects } from "../constants/projects";
+import { toolGroups } from "../constants/technologies";
+import { useMediaQuery } from "../hooks/useMediaQuery";
+import resume from "../AlexanderMaiso_ComputerEngineer_Resume.pdf";
 
-// GradientButton for "Download CV"
-const GradientButton = ({ onClick, iconPath, label, downloadLink }) => {
-  const buttonContent = (
-    <span className="flex items-center animate-text bg-gradient-to-r from-teal-500 via-purple-500 to-orange-500 bg-clip-text text-transparent font-black">
-      <svg
-        className="fill-current w-4 h-4 mr-2"
-        xmlns="http://www.w3.org/2000/svg"
-        viewBox="0 0 20 20"
-      >
-        <path d={iconPath} />
-      </svg>
-      {label}
-    </span>
+const pageLinks = [
+  { title: "Blog", color: "#fbbf24", path: "/blog", paths: ["/blog"] },
+  { title: "CRUD demo", color: "#fbbf24", path: "/login", paths: ["/login", "/register", "/dashboard"] },
+];
+const allLinks = [...navLinks, ...pageLinks];
+
+// The small text next to a link in the phone menu.
+const MENU_NOTES = {
+  work: `${experiences.length} roles`,
+  tech: `${toolGroups.flatMap((group) => group.tools).length} tools`,
+  projects: `${projects.length} projects`,
+  certifications: `${certificates.length} certificates`,
+};
+
+// The trace starts and ends this far from the sides of the bar, and steps up this much under a link.
+const EDGE = 22;
+const STEP = 7;
+
+const clamp = (value) => Math.min(1, Math.max(0, value));
+
+// Draws the trace along the bottom of the bar. `stops` are the left and right side of every link.
+// Also returns how far along the trace every stop starts and ends.
+const drawTrace = ({ width, height, stops }) => {
+  const y = height - 1;
+  let x = EDGE;
+  let length = 0;
+  let d = `M${x} ${y}`;
+  const marks = stops.map(({ left, right }) => {
+    d += `H${left - STEP}l${STEP} ${-STEP}H${right}l${STEP} ${STEP}`;
+    const start = length + left - STEP - x + STEP * Math.SQRT2;
+    const end = start + right - left;
+    length = end + STEP * Math.SQRT2;
+    x = right + STEP;
+    return { start, end, shape: `M${left - STEP} ${y}l${STEP} ${-STEP}H${right}l${STEP} ${STEP}Z` };
+  });
+  return { d: `${d}H${width - EDGE}`, marks, total: length + width - EDGE - x };
+};
+
+// Where the visitor is on the home page. `position` is 0 at the top, 1 where the first section
+// starts, 2 where the second one starts, and so on. `current` is the section, or -1 above the first.
+const usePagePosition = (onHome) => {
+  const position = useMotionValue(0);
+  const [current, setCurrent] = useState(-1);
+
+  useEffect(() => {
+    if (!onHome) {
+      setCurrent(-1);
+      return undefined;
+    }
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const { scrollTop, scrollHeight, clientHeight } = document.getElementById("root");
+      const tops = navLinks.map(({ id }) => document.getElementById(id)?.getBoundingClientRect().top ?? Infinity);
+      // A section is reached when its top passes this line. The line sits at 30% of the screen, but
+      // starts at the top on the first screen and ends at the bottom on the last one, so that the
+      // spark starts at the logo and a short last section is reached too.
+      const left = scrollHeight - clientHeight - scrollTop;
+      const line = clientHeight * (0.3 * clamp(scrollTop / clientHeight) + 0.7 * clamp(1 - left / clientHeight));
+      const reached = tops.filter((top) => top <= line + 1).length;
+      const from = reached ? tops[reached - 1] : -scrollTop;
+      const to = tops[reached] ?? scrollHeight - scrollTop;
+      position.set(reached + clamp((line - from) / (to - from)));
+      setCurrent(reached - 1);
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    schedule();
+    // The page scrolls inside #root, not the window, so this listens to every scroll on the page.
+    window.addEventListener("scroll", schedule, true);
+    window.addEventListener("resize", schedule);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", schedule, true);
+      window.removeEventListener("resize", schedule);
+    };
+  }, [onHome, position]);
+
+  return { position, current };
+};
+
+// The bottom edge of the bar: a circuit trace. On the home page it fills with color from the logo
+// to where the visitor is. On other pages only the link of that page is lit.
+const Trace = ({ size, position, lit, pointed, onHome, lamp }) => {
+  const pathRef = useRef(null);
+  const reducedMotion = useReducedMotion();
+  const smooth = useSpring(position, { stiffness: 240, damping: 38 });
+  const { width, height, stops } = size;
+  const { d, marks, total } = drawTrace(size);
+  const colored = stops[navLinks.length - 1].right - EDGE;
+  // With nothing lit, the lamp waits in the dark at the first link.
+  const lampStop = stops[Math.max(0, lit)];
+  const places = [0, ...marks.slice(0, navLinks.length).map(({ start }) => start), marks[navLinks.length - 1].end];
+
+  const filled = useTransform(reducedMotion ? position : smooth, (value) => {
+    const i = Math.min(Math.floor(value), places.length - 2);
+    return places[i] + (places[i + 1] - places[i]) * clamp(value - i);
+  });
+  const dash = useTransform(filled, (length) =>
+    onHome ? `${length} ${total}` : lit < 0 ? `0 ${total}` : `0 ${marks[lit].start} ${marks[lit].end - marks[lit].start} ${total}`
   );
+  const pointAt = (length) => pathRef.current?.getPointAtLength(length) ?? { x: EDGE, y: height - 1 };
+  const sparkX = useTransform(filled, (length) => pointAt(length).x);
+  const sparkY = useTransform(filled, (length) => pointAt(length).y);
 
-  // A link styled as a button: nesting a <button> inside an <a> is invalid HTML
-  // and makes keyboard users tab through the same control twice.
-  return downloadLink ? (
-    <a
-      href={downloadLink}
-      download
-      onClick={onClick}
-      className="abhishek-btn inline-block font-medium cursor-pointer border-[1px]"
+  return (
+    <svg
+      aria-hidden="true"
+      fill="none"
+      className="absolute inset-0 w-full h-full overflow-visible pointer-events-none"
+      strokeLinejoin="round"
     >
-      {buttonContent}
-    </a>
-  ) : (
-    <button
-      onClick={onClick}
-      className="abhishek-btn font-medium cursor-pointer border-[1px]"
-    >
-      {buttonContent}
-    </button>
+      <defs>
+        <linearGradient id="nav-signal" gradientUnits="userSpaceOnUse" x1={EDGE} x2={EDGE + colored}>
+          {navLinks.map(({ id, color }, i) => (
+            <stop key={id} offset={((stops[i].left + stops[i].right) / 2 - EDGE) / colored} stopColor={color} />
+          ))}
+        </linearGradient>
+        <radialGradient id="nav-lamp">
+          <stop className="transition-all duration-300" stopColor={allLinks[Math.max(0, lit)].color} stopOpacity="0.6" />
+          <stop offset="1" className="transition-all duration-300" stopColor={allLinks[Math.max(0, lit)].color} stopOpacity="0" />
+        </radialGradient>
+      </defs>
+
+      {/* A lamp under the current link. The inner svg keeps its light inside the bar. */}
+      {lamp && (
+        <svg width={width} height={height - 1}>
+          <motion.ellipse
+            cy={height}
+            ry={height * 0.95}
+            fill="url(#nav-lamp)"
+            initial={false}
+            animate={{
+              opacity: lit < 0 ? 0 : 1,
+              cx: (lampStop.left + lampStop.right) / 2,
+              rx: (lampStop.right - lampStop.left) / 2 + 26,
+            }}
+            transition={{ duration: reducedMotion ? 0 : 0.4, ease: "easeOut" }}
+          />
+        </svg>
+      )}
+
+      <path ref={pathRef} d={d} stroke="#ffffff" strokeOpacity="0.28" strokeWidth="1.5" />
+      {marks.map(({ shape }, i) => (
+        <path
+          key={i}
+          d={shape}
+          fill={allLinks[i].color}
+          className="transition-opacity duration-300"
+          style={{ opacity: i === lit ? 0.8 : i === pointed ? 0.45 : 0 }}
+        />
+      ))}
+      <motion.path d={d} stroke="url(#nav-signal)" strokeOpacity="0.2" strokeWidth="9" strokeDasharray={dash} />
+      <motion.path d={d} stroke="url(#nav-signal)" strokeWidth="2.5" strokeDasharray={dash} />
+      {onHome && (
+        <motion.g style={{ x: sparkX, y: sparkY }}>
+          <circle r="16" fill="#ffffff" fillOpacity="0.35" className="nav-spark" />
+          <circle r="4" fill="#ffffff" />
+        </motion.g>
+      )}
+      {/* When the page opens, a light runs along the whole trace once. */}
+      {!reducedMotion && (
+        <motion.path
+          d={d}
+          stroke="#ffffff"
+          strokeWidth="3"
+          strokeLinecap="round"
+          strokeDasharray={`46 ${total + 46}`}
+          initial={{ strokeDashoffset: 46 }}
+          animate={{ strokeDashoffset: -total - 4 }}
+          transition={{ duration: 1.7, delay: 0.7, ease: "easeInOut" }}
+        />
+      )}
+    </svg>
   );
 };
 
-// 🔥 Super Saiyan Fire-Like CRUD Button
-const CrudButton = ({ onClick }) => (
-  <Link to="/login" onClick={onClick} className="fire-button inline-block">
-    CRUD
-  </Link>
-);
-
-// 🔥 Matching Blog Button
-const BlogsButton = ({ onClick }) => (
-  <Link to="/blog" onClick={onClick} className="fire-button inline-block">
-    Blog
-  </Link>
-);
-
-// Modern animated burger trigger
-const MenuButton = ({ open, onClick }) => (
-  <button
-    type="button"
-    aria-label={open ? "Close menu" : "Open menu"}
-    aria-expanded={open}
-    onClick={onClick}
-    className="relative flex h-11 w-11 flex-col items-center justify-center gap-[5px] rounded-xl border border-white/10 bg-white/5 transition-all duration-300 hover:border-white/25 hover:bg-white/10 active:scale-95 touch-manipulation"
+const ResumeButton = ({ className = "" }) => (
+  <a
+    href={resume}
+    download
+    className={`inline-flex items-center justify-center gap-2 px-4 rounded-lg bg-teal-400 hover:bg-teal-300 text-primary text-[15px] font-semibold transition-colors ${className}`}
   >
-    <span className="h-[2px] w-5 rounded-full bg-white" />
-    <span className="h-[2px] w-5 rounded-full bg-white" />
-    <span className="h-[2px] w-3.5 rounded-full bg-gradient-to-r from-teal-400 via-purple-400 to-orange-400" />
-  </button>
+    <FiDownload aria-hidden="true" className="w-[18px] h-[18px]" />
+    Resume
+  </a>
 );
 
-// Modern slide-in drawer menu (portal avoids backdrop-filter containing-block issues)
-const MobileMenu = ({ open, onClose, active, setActive, onNavClick }) => {
-  const navigate = useNavigate();
-  useEffect(() => {
-    if (!open) return;
-    const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
-    document.body.style.overflow = "hidden";
-    if (scrollbarWidth > 0) document.body.style.paddingRight = `${scrollbarWidth}px`;
-    const handleKey = (e) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", handleKey);
-    return () => {
-      document.body.style.overflow = "";
-      document.body.style.paddingRight = "";
-      window.removeEventListener("keydown", handleKey);
-    };
-  }, [open, onClose]);
+const Navbar = () => {
+  const barRef = useRef(null);
+  const linkNodes = useRef([]);
+  const menuButtonRef = useRef(null);
+  const wasHome = useRef(false);
+  const { pathname, hash, key } = useLocation();
+  const reducedMotion = useReducedMotion();
+  const wide = useMediaQuery("(min-width: 1024px)");
+  const [size, setSize] = useState(null);
+  const [open, setOpen] = useState(false);
+  // The link under the mouse.
+  const [pointed, setPointed] = useState(-1);
 
-  return createPortal(
+  const onHome = pathname === "/";
+  const { position, current } = usePagePosition(onHome);
+  const page = pageLinks.findIndex(({ paths }) => paths.includes(pathname));
+  // The lit link: a section on the home page, or the page itself.
+  const lit = onHome ? current : page < 0 ? -1 : navLinks.length + page;
+
+  // The trace follows the links, so it is measured again when they move or their font loads.
+  useEffect(() => {
+    const measure = () => {
+      const bar = barRef.current.getBoundingClientRect();
+      const stops = allLinks.map((_, i) => {
+        if (wide) {
+          const link = linkNodes.current[i].getBoundingClientRect();
+          return { left: link.left - bar.left, right: link.right - bar.left };
+        }
+        // Small screens have no room for links, so the trace gets small, evenly spread steps.
+        const middle = (bar.width * (i + 1)) / (allLinks.length + 1);
+        return { left: middle - 8, right: middle + 8 };
+      });
+      setSize({ width: bar.width, height: bar.height, stops });
+    };
+    const observer = new ResizeObserver(measure);
+    observer.observe(barRef.current);
+    if (wide) linkNodes.current.forEach((node) => observer.observe(node));
+    return () => observer.disconnect();
+  }, [wide]);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const closeOnEscape = (event) => {
+      if (event.key !== "Escape") return;
+      setOpen(false);
+      menuButtonRef.current.focus();
+    };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [open]);
+
+  // `key` is new after every click on a link, also when the address stays the same.
+  useEffect(() => setOpen(false), [key, wide]);
+
+  // Section links are normal addresses such as /#projects, so they can be shared and opened in a
+  // new tab. On the home page they scroll ("auto" follows scroll-behavior in index.css), from
+  // anywhere else they jump. "default" is the first page of the visit, which starts at the top.
+  useEffect(() => {
+    const behavior = onHome && wasHome.current ? "auto" : "instant";
+    const section = onHome && document.getElementById(hash.slice(1));
+    if (section) section.scrollIntoView({ behavior });
+    else if (key !== "default") document.getElementById("root").scrollTo({ top: 0, behavior });
+    wasHome.current = onHome;
+  }, [key]);
+
+  const linkClass = (isLit) =>
+    `h-full flex items-center text-[14px] xl:text-[15px] font-medium whitespace-nowrap transition-colors ${
+      isLit ? "text-white" : "text-secondary hover:text-white"
+    }`;
+
+  // On small screens the place on the page takes turns with the name.
+  const label = wide || lit < 0 ? "Alexander Maiso" : allLinks[lit].title;
+
+  return (
     <>
       <AnimatePresence>
         {open && (
           <motion.div
-            key="nav-backdrop"
-            className="fixed inset-0 z-[9990] bg-black/10"
-            style={{ pointerEvents: open ? "auto" : "none", touchAction: "none" }}
+            className="fixed inset-0 z-[9990] bg-black/70 touch-none"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
-            onClick={onClose}
+            onClick={() => setOpen(false)}
           />
         )}
       </AnimatePresence>
 
-      <AnimatePresence>
-        {open && (
-          <motion.aside
-            key="nav-drawer"
-            role="dialog"
-            aria-modal="true"
-            aria-label="Menu"
-            className="fixed right-0 top-0 z-[9991] flex h-screen w-[86%] max-w-sm flex-col overflow-hidden border-l border-white/10 bg-[#0c1323]/35 text-white shadow-2xl backdrop-blur-md"
-            style={{ pointerEvents: open ? "auto" : "none", willChange: "transform" }}
-            initial={{ x: "100%" }}
-            animate={{ x: 0 }}
-            exit={{ x: "100%" }}
-            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+      <motion.header
+        className={`fixed inset-x-0 top-3 sm:top-4 px-3 sm:px-6 ${open ? "z-[9991]" : "z-20"}`}
+        initial={reducedMotion ? false : { y: -90 }}
+        animate={{ y: 0 }}
+        transition={{ duration: 0.6, ease: "easeOut" }}
+      >
+        <nav aria-label="Main" className="relative max-w-[1192px] mx-auto">
+          <div
+            ref={barRef}
+            className="relative h-14 lg:h-16 pl-3.5 pr-2 lg:px-5 flex items-center justify-between gap-5 rounded-2xl border border-white/10 bg-[#0d0a20]/90 backdrop-blur-md shadow-[0_12px_40px_rgba(0,0,0,0.45)]"
           >
-            <div className="relative flex items-center justify-between border-b border-white/10 px-5 py-4">
-              <div
-                className="flex items-center gap-2 cursor-pointer"
-                onClick={() => {
-                  navigate("/");
-                  const root = document.getElementById("root");
-                  if (root) {
-                    root.scrollTo({ top: 0, behavior: "smooth" });
-                  } else {
-                    window.scrollTo({ top: 0, behavior: "smooth" });
-                  }
-                }}
-                aria-label="Alexander Maiso — home"
-              >
-                <img
-                  src={logo_white}
-                  alt=""
-                  aria-hidden="true"
-                  className="h-8 w-8 object-contain"
-                  width="32"
-                  height="32"
-                />
-                <span className="text-sm font-semibold text-white">
-                  Alexander Maiso
-                </span>
-              </div>
-              <button
-                type="button"
-                aria-label="Close menu"
-                onClick={onClose}
-                className="relative flex h-10 w-10 items-center justify-center rounded-full text-white/60 transition-colors hover:bg-white/5 hover:text-white active:scale-95 touch-manipulation"
-              >
-                <span className="absolute h-[2px] w-5 rounded-full bg-white rotate-45" />
-                <span className="absolute h-[2px] w-5 rounded-full bg-white -rotate-45" />
-              </button>
+            {size && <Trace size={size} position={position} lit={lit} pointed={pointed} onHome={onHome} lamp={wide} />}
+
+            <Link
+              to="/"
+              replace={onHome}
+              aria-label="Alexander Maiso, home"
+              className="relative flex items-center rounded-md"
+            >
+              <img src={logo_white} alt="" className="w-[52px] h-[52px] lg:w-[60px] lg:h-[60px] object-contain" width="60" height="60" />
+              <span aria-hidden="true" className="lg:hidden xl:block relative h-7 overflow-hidden">
+                <AnimatePresence mode="popLayout" initial={false}>
+                  <motion.span
+                    key={label}
+                    className="block text-white text-[17px] leading-[28px] font-semibold whitespace-nowrap"
+                    initial={{ y: 26, opacity: 0 }}
+                    animate={{ y: 0, opacity: 1 }}
+                    exit={{ y: -26, opacity: 0 }}
+                    transition={{ duration: reducedMotion ? 0 : 0.25 }}
+                  >
+                    {label}
+                  </motion.span>
+                </AnimatePresence>
+              </span>
+            </Link>
+
+            <ul className="hidden lg:flex h-full gap-5">
+              {navLinks.map(({ id, title }, i) => (
+                <li key={id}>
+                  <Link
+                    ref={(node) => {
+                      linkNodes.current[i] = node;
+                    }}
+                    to={`/#${id}`}
+                    replace={onHome}
+                    onMouseEnter={() => setPointed(i)}
+                    onMouseLeave={() => setPointed(-1)}
+                    aria-current={lit === i ? "true" : undefined}
+                    className={linkClass(lit === i)}
+                  >
+                    {title}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+
+            <div className="hidden lg:flex h-full items-center gap-5">
+              {pageLinks.map(({ title, path }, i) => (
+                <Link
+                  key={path}
+                  ref={(node) => {
+                    linkNodes.current[navLinks.length + i] = node;
+                  }}
+                  to={path}
+                  onMouseEnter={() => setPointed(navLinks.length + i)}
+                  onMouseLeave={() => setPointed(-1)}
+                  aria-current={page === i ? "page" : undefined}
+                  className={linkClass(page === i)}
+                >
+                  {title}
+                </Link>
+              ))}
+              <ResumeButton className="h-10" />
             </div>
 
-            <nav className="flex flex-1 flex-col overflow-y-auto overscroll-contain px-5 py-5">
-              <div className="mb-5">
-                <h2 className="text-2xl font-semibold tracking-tight text-white">
-                  Explore my{" "}
-                  <span className="bg-gradient-to-r from-teal-300 via-purple-300 to-orange-300 bg-clip-text text-transparent">
-                    work.
-                  </span>
-                </h2>
-                <p className="mt-1 text-sm leading-relaxed text-white/45">
-                  Projects, experience, and a little about me.
-                </p>
-              </div>
-
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 0.05, duration: 0.2 }}
-              >
-                <a
-                  href={resume}
-                  download
-                  onClick={() => {
-                    setActive("");
-                    onClose();
-                  }}
-                  className="group relative flex items-center gap-3 overflow-hidden rounded-2xl border border-purple-300/20 bg-gradient-to-br from-teal-300/[0.12] via-purple-400/[0.09] to-orange-300/[0.08] p-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-teal-200/40 hover:from-teal-200/[0.18] hover:to-purple-300/[0.12] hover:shadow-[0_12px_30px_rgba(45,212,191,0.1)]"
-                >
-                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-teal-300/25 to-purple-400/25 text-teal-100 ring-1 ring-white/10 transition-transform duration-300 group-hover:scale-105">
-                    <FiDownload size={19} />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-sm font-semibold text-white">View my resume</span>
-                    <span className="mt-1 block text-xs text-white/45">Experience, skills &amp; more</span>
-                  </span>
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/10 text-white/45 transition-all duration-300 group-hover:border-teal-200/30 group-hover:text-teal-100">
-                    <FiArrowUpRight size={16} />
-                  </span>
-                </a>
-              </motion.div>
-
-              <div className="mb-2 mt-7 flex items-center gap-3">
-                <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-purple-200/60">
-                  Discover
-                </span>
-                <span className="h-px flex-1 bg-gradient-to-r from-purple-300/25 to-transparent" />
-              </div>
-              <ul className="flex flex-col gap-1">
-                {navLinks.map((nav, index) => (
-                  <motion.li
-                    key={nav.id}
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    transition={{ delay: 0.15 + index * 0.04, duration: 0.18 }}
-                    onClick={() => onNavClick(nav)}
-                    className={`group flex cursor-pointer items-center gap-3 rounded-xl border border-transparent px-3 py-3 transition-all duration-200 hover:translate-x-1 hover:border-purple-200/10 hover:bg-gradient-to-r hover:from-teal-300/[0.06] hover:via-purple-300/[0.05] hover:to-transparent ${
-                      active === nav.title ? "border-teal-200/10 bg-teal-300/[0.06]" : ""
-                    }`}
-                  >
-                    <span className={`w-6 text-[10px] font-semibold tabular-nums transition-colors ${
-                      active === nav.title
-                        ? "text-teal-300"
-                        : index % 3 === 0
-                          ? "text-teal-200/45 group-hover:text-teal-200"
-                          : index % 3 === 1
-                            ? "text-purple-200/45 group-hover:text-purple-200"
-                            : "text-orange-200/45 group-hover:text-orange-200"
-                    }`}>
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
-                    <a
-                      href={`#${nav.id}`}
-                      onClick={(e) => e.preventDefault()}
-                      aria-current={active === nav.title ? "true" : undefined}
-                      className={`flex-1 text-sm font-medium transition-colors group-hover:text-white ${
-                        active === nav.title
-                          ? "text-white"
-                          : "text-white/60"
-                      }`}
-                    >
-                      {nav.title}
-                    </a>
-                    <FiArrowRight
-                      size={15}
-                      className={`transition-all duration-200 ${
-                        active === nav.title
-                          ? "text-teal-300"
-                          : "text-white/20 group-hover:translate-x-0.5 group-hover:text-white/70"
-                      }`}
-                    />
-                  </motion.li>
-                ))}
-              </ul>
-
-              <div className="mt-auto grid grid-cols-2 gap-3 border-t border-white/[0.08] pt-5">
-                <Link
-                  to="/blog"
-                  onClick={onClose}
-                  className="group flex items-center justify-between rounded-xl border border-white/[0.06] bg-gradient-to-br from-purple-300/[0.08] to-white/[0.02] px-3.5 py-3 text-sm text-white/65 transition-all hover:border-purple-200/20 hover:from-purple-300/[0.14] hover:text-white"
-                >
-                  Blog
-                  <FiArrowUpRight size={15} className="text-purple-200/55 transition-colors group-hover:text-purple-100" />
-                </Link>
-                <Link
-                  to="/login"
-                  onClick={onClose}
-                  className="group flex items-center justify-between rounded-xl border border-white/[0.06] bg-gradient-to-br from-orange-300/[0.07] to-white/[0.02] px-3.5 py-3 text-sm text-white/65 transition-all hover:border-orange-200/20 hover:from-orange-300/[0.13] hover:text-white"
-                >
-                  Live demo
-                  <FiArrowUpRight size={15} className="text-orange-200/55 transition-colors group-hover:text-orange-100" />
-                </Link>
-              </div>
-            </nav>
-          </motion.aside>
-        )}
-      </AnimatePresence>
-    </>,
-    document.body
-  );
-};
-
-const Navbar = () => {
-  const [active, setActive] = useState("");
-  const [toggle, setToggle] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-
-  const closeMenu = useCallback(() => setToggle(false), []);
-
-  const navigate = useNavigate();
-  const location = useLocation();
-
-  // Nav links must work from any route: on home we smooth-scroll,
-  // from other pages (CRUD / Blog) we return home first, then scroll.
-  const goToSection = (nav) => {
-    setActive(nav.title);
-    closeMenu();
-    if (location.pathname === "/") {
-      document.getElementById(nav.id)?.scrollIntoView({ behavior: "smooth" });
-    } else {
-      navigate("/");
-      setTimeout(() => {
-        document.getElementById(nav.id)?.scrollIntoView({ behavior: "smooth" });
-      }, 150);
-    }
-  };
-
-  // The page scrolls inside #root (html/body/#root are height:100% with
-  // overflow-x:hidden), so window "scroll" never fires — listen on #root too.
-  useEffect(() => {
-    const root = document.getElementById("root");
-    const handleScroll = () => {
-      setScrolled((root?.scrollTop ?? 0) > 100 || window.scrollY > 100);
-    };
-    handleScroll();
-    root?.addEventListener("scroll", handleScroll, { passive: true });
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => {
-      root?.removeEventListener("scroll", handleScroll);
-      window.removeEventListener("scroll", handleScroll);
-    };
-  }, []);
-
-  return (
-    <>
-      <nav
-        className={`${styles.paddingX} w-full flex items-center py-5 fixed top-0 z-20 transition-colors duration-300 ${
-          scrolled && !toggle ? "bg-primary/70 backdrop-blur-md" : "bg-transparent"
-        }`}
-      >
-        <div className="w-full flex justify-between items-center max-w-7xl mx-auto">
-          <Link
-            to="/"
-            className="flex items-center cursor-pointer rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-400"
-            onClick={() => {
-              setActive("");
-              const root = document.getElementById("root");
-              if (root) {
-                root.scrollTo({ top: 0, behavior: "smooth" });
-              } else {
-                window.scrollTo({ top: 0, behavior: "smooth" });
-              }
-            }}
-            aria-label="Alexander Maiso — home"
-          >
-            <img
-              src={logo_white}
-              alt=""
-              aria-hidden="true"
-              className="w-12 h-12 sm:w-24 sm:h-24 object-contain"
-              width="96"
-              height="96"
-            />
-            <p className="text-white text-[18px] font-bold flex">
-              Alexander Maiso
-            </p>
-          </Link>
-
-          {/* Desktop Menu */}
-          <ul className="list-none hidden lg:flex flex-row items-center gap-10">
-            <li>
-              <GradientButton
-                downloadLink={resume}
-                iconPath="M13 8V2H7v6H2l8 8 8-8h-5zM0 18h20v2H0v-2z"
-                label="View My Resume"
-                onClick={() => setActive("")}
-              />
-            </li>
-
-            {navLinks.map((nav) => (
-              <li
-                key={nav.id}
-                className={`${
-                  active === nav.title ? "text-white" : "text-secondary"
-                } hover:text-white text-[18px] font-medium cursor-pointer`}
-                onClick={() => goToSection(nav)}
-              >
-                <a
-                  href={`#${nav.id}`}
-                  onClick={(e) => e.preventDefault()}
-                  aria-current={active === nav.title ? "true" : undefined}
-                  className="rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-400"
-                >
-                  {nav.title}
-                </a>
-              </li>
-            ))}
-            <li>
-              <CrudButton />
-            </li>
-            <li>
-              <BlogsButton />
-            </li>
-          </ul>
-
-          {/* Mobile / Tablet trigger */}
-          <div className="lg:hidden flex flex-1 justify-end items-center">
-            <MenuButton open={toggle} onClick={() => setToggle(!toggle)} />
+            <button
+              ref={menuButtonRef}
+              type="button"
+              onClick={() => setOpen((on) => !on)}
+              aria-expanded={open}
+              aria-controls="site-menu"
+              aria-label={open ? "Close menu" : "Open menu"}
+              className="lg:hidden relative w-11 h-11 rounded-xl hover:bg-white/10 transition-colors"
+            >
+              {[-6, 0, 6].map((y) => (
+                <motion.span
+                  key={y}
+                  className="absolute left-[11px] top-[21px] w-[22px] h-[2px] rounded-full bg-white"
+                  initial={false}
+                  animate={open ? { y: 0, rotate: Math.sign(y) * 45, opacity: y ? 1 : 0 } : { y, rotate: 0, opacity: 1 }}
+                  transition={{ duration: reducedMotion ? 0 : 0.2 }}
+                />
+              ))}
+            </button>
           </div>
-        </div>
-      </nav>
 
-      <MobileMenu
-        open={toggle}
-        onClose={closeMenu}
-        active={active}
-        setActive={setActive}
-        onNavClick={goToSection}
-      />
+          <AnimatePresence>
+            {open && (
+              <motion.div
+                id="site-menu"
+                className="absolute right-0 top-full mt-2.5 w-full sm:w-[380px] max-h-[calc(100vh-96px)] overflow-y-auto overscroll-contain p-4 rounded-2xl border border-white/10 bg-[#0d0a20] shadow-2xl"
+                initial={{ opacity: 0, y: -14 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -14 }}
+                transition={{ duration: reducedMotion ? 0 : 0.2 }}
+              >
+                <ul className="relative">
+                  {/* The same trace as in the bar, from the first section to the last. */}
+                  <li aria-hidden="true" className="absolute left-[13px] top-[26px] bottom-[26px] w-[2px] bg-white/20">
+                    <span
+                      className="block w-full h-full"
+                      style={{
+                        background: `linear-gradient(${navLinks.map(({ color }) => color).join()})`,
+                        clipPath: `inset(0 0 ${100 - (Math.max(0, current) / (navLinks.length - 1)) * 100}% 0)`,
+                      }}
+                    />
+                  </li>
+                  {navLinks.map(({ id, title, color }, i) => (
+                    <li key={id} className="relative">
+                      <Link
+                        to={`/#${id}`}
+                        replace={onHome}
+                        aria-current={lit === i ? "true" : undefined}
+                        className="h-[52px] flex items-center gap-4 pr-2 rounded-lg hover:bg-white/5 transition-colors"
+                      >
+                        <span
+                          aria-hidden="true"
+                          className="ml-2 w-3 h-3 rounded-full border-2 bg-[#0d0a20]"
+                          style={{
+                            borderColor: color,
+                            background: i <= current ? color : undefined,
+                            boxShadow: lit === i ? `0 0 16px 3px ${color}` : undefined,
+                          }}
+                        />
+                        <span className="flex-1 text-white text-[18px] font-semibold">{title}</span>
+                        <span className="text-secondary text-[14px]">{MENU_NOTES[id]}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+                <ResumeButton className="mt-3 h-12 w-full" />
+                <div className="mt-3 grid grid-cols-2 gap-3">
+                  {pageLinks.map(({ title, path }, i) => (
+                    <Link
+                      key={path}
+                      to={path}
+                      aria-current={page === i ? "page" : undefined}
+                      className="h-12 flex items-center justify-center rounded-lg bg-white/10 hover:bg-white/20 text-white text-[15px] transition-colors"
+                    >
+                      {title}
+                    </Link>
+                  ))}
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </nav>
+      </motion.header>
     </>
   );
 };

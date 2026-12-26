@@ -1,162 +1,150 @@
- import React from "react";
-import {
-  VerticalTimeline,
-  VerticalTimelineElement,
-} from "react-vertical-timeline-component";
-import { motion } from "framer-motion";
-
-import "react-vertical-timeline-component/style.min.css";
+import React, { useEffect, useRef, useState } from "react";
+import { motion, useReducedMotion, useSpring, useTransform } from "framer-motion";
 
 import { styles } from "../styles";
-import { experiences } from "../constants";
+import { experiences, jobId } from "../constants/experiences";
+import { projectId } from "../constants/projects";
 import { SectionWrapper } from "../hoc";
-import { textVariant } from "../utils/motion";
+import Tags from "./Tags";
 
-// Important tech words worth highlighting inside experience descriptions
-// (programming languages, frameworks, platforms and key tools — same style as Projects)
-const HIGHLIGHT_WORDS = [
-  "Elementor Containers",
-  "Authorize.Net",
-  "WooCommerce Subscriptions",
-  "Tutor LMS Pro",
-  "Twitter Card",
-  "JavaScript",
-  "Open Graph",
-  "Elementor Pro",
-  "WooCommerce",
-  "WooPayments",
-  "WordPress",
-  "Tutor LMS",
-  "Rank Math",
-  "OiTech Theme",
-  "Laravel",
-  "Elementor",
-  "Bluehost",
-  "MySQL",
-  "WPCode",
-  "3D LiDAR",
-  "Stripe",
-  "LiDAR",
-  "MVC",
-  "HTML",
-  "CSS",
-  "Java",
-  "PHP",
-  "SSL",
-  "IoT",
-  "Zeffy",
-  "API",
-  "SEO",
-  "JS",
-  "C++",
-];
-
-const escapeRegExp = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-const HIGHLIGHT_PATTERN = new RegExp(
-  `(${[...HIGHLIGHT_WORDS].sort((a, b) => b.length - a.length).map(escapeRegExp).join("|")})`,
-  "gi"
-);
-
-const HIGHLIGHT_STYLES = [
-  "pink-text-gradient font-semibold",
-  "bg-gradient-to-r from-teal-500 via-purple-500 to-orange-500 bg-clip-text text-transparent font-semibold",
-];
-
-// Wraps tech keywords with color, alternating between the two styles
-const highlightKeywords = (text) => {
-  let keywordIndex = 0;
-  return String(text || "")
-    .split(HIGHLIGHT_PATTERN)
-    .map((part, index, parts) => {
-      const isKeyword = HIGHLIGHT_WORDS.some(
-        (word) => word.toLowerCase() === part.toLowerCase()
-      );
-      if (!isKeyword) return part;
-      // Skip matches glued inside other words (e.g. "CSS" must not light up inside "access")
-      const beforeChar = (parts[index - 1] || "").slice(-1);
-      const afterChar = (parts[index + 1] || "").charAt(0);
-      if (/[\w]/.test(beforeChar) || /[\w]/.test(afterChar)) return part;
-      const className = HIGHLIGHT_STYLES[keywordIndex % HIGHLIGHT_STYLES.length];
-      keywordIndex += 1;
-      return (
-        <span key={index} className={className}>
-          {part}
-        </span>
-      );
-    });
+// The same colors as the layers in the Overview.
+const FIELD_COLORS = {
+  cms: "#2dd4bf",
+  iot: "#f472b6",
+  fullstack: "#a78bfa",
+  data: "#fb923c",
 };
 
-const ExperienceCard = ({ experience }) => {
-  return (
-    <VerticalTimelineElement
-      contentStyle={{
-        background: "#1d1836",
-        color: "#fff",
-      }}
-      contentArrowStyle={{ borderRight: "7px solid  #232631" }}
-      date={experience.date}
-      iconStyle={{ background: experience.iconBg }}
-      icon={
-        <div className="flex justify-center items-center w-full h-full">
-          <img
-            src={experience.icon}
-            alt={`${experience.company_name} logo`}
-            className="w-[60%] h-[60%] object-contain"
-            loading="lazy"
-            decoding="async"
-            width="40"
-            height="40"
-          />
-        </div>
-      }
-    >
-      <div>
-        <h3 className="text-white text-[24px] font-bold">{experience.title}</h3>
-        <p
-          className="text-secondary text-[16px] font-semibold"
-          style={{ margin: 0 }}
-        >
-          {experience.company_name}
-        </p>
-      </div>
+const linkClass = "inline-block py-1 text-white text-[15px] font-semibold underline underline-offset-4 hover:no-underline";
 
-      <ul className="mt-5 list-disc ml-5 space-y-2">
-        {experience.points.map((point, index) => (
-          <li
-            key={`experience-point-${index}`}
-            className="text-white-100 text-[14px] pl-1 tracking-wider"
-          >
-            {highlightKeywords(point)}
-          </li>
-        ))}
-      </ul>
-    </VerticalTimelineElement>
+const Role = ({ role, reached }) => {
+  const color = FIELD_COLORS[role.field];
+
+  return (
+    <li id={jobId(role)} className="scroll-mt-28 relative pl-10 lg:pl-0 lg:grid lg:grid-cols-[210px_1fr] lg:gap-x-[88px]">
+      <span
+        aria-hidden="true"
+        className="absolute left-0 lg:left-[242px] top-[5px] w-6 h-6 rounded-full border-[3px] transition-all duration-500"
+        style={{
+          borderColor: color,
+          background: reached ? color : "#050816",
+          boxShadow: reached ? `0 0 26px ${color}99` : "none",
+        }}
+      />
+      <p className="font-bold text-[17px] leading-[34px] lg:text-right" style={{ color }}>
+        <span className="lg:sticky lg:top-32">{role.date}</span>
+      </p>
+
+      <div>
+        <h3 className="text-white font-bold text-[26px] leading-[34px] sm:text-[30px] sm:leading-[36px]">{role.company}</h3>
+        <p className="mt-1 text-secondary text-[16px] leading-[25px]">
+          <span className="text-white font-semibold">{role.title}</span>, {role.place}
+        </p>
+        <p className="mt-4 text-white-100 text-[17px] leading-[27px] max-w-[38em]">{role.summary}</p>
+        <ul className="mt-4 space-y-1.5 text-secondary text-[15px] leading-[24px] max-w-[42em]">
+          {role.points.map((point) => (
+            <li key={point} className="flex gap-3">
+              <span aria-hidden="true" className="mt-[11px] w-3 h-[2px] shrink-0" style={{ background: color }} />
+              {point}
+            </li>
+          ))}
+        </ul>
+        <div className="mt-5">
+          <Tags tags={role.tools} />
+        </div>
+        {(role.project || role.site) && (
+          <div className="mt-4 flex flex-wrap gap-x-6">
+            {role.project && (
+              <a
+                href={`#${projectId({ name: role.project })}`}
+                className={linkClass}
+                style={{ textDecorationColor: color }}
+                aria-label={`See the ${role.project} project`}
+              >
+                See the project
+              </a>
+            )}
+            {role.site && (
+              <a
+                href={role.site}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={linkClass}
+                style={{ textDecorationColor: color }}
+                aria-label={`Visit the ${role.company} website (opens in a new tab)`}
+              >
+                Visit website ↗
+              </a>
+            )}
+          </div>
+        )}
+      </div>
+    </li>
   );
 };
 
 const Experience = () => {
+  const listRef = useRef(null);
+  const reducedMotion = useReducedMotion();
+  // How many jobs the line has reached.
+  const [reachedCount, setReachedCount] = useState(0);
+  const fill = useSpring(0, { stiffness: 120, damping: 30 });
+  const clipPath = useTransform(fill, (value) => `inset(0 0 ${(1 - value) * 100}% 0)`);
+
+  // The line fills with color as the visitor scrolls through the jobs. The page scrolls
+  // inside #root, not the window, so this listens to every scroll event on the page.
+  useEffect(() => {
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const list = listRef.current;
+      if (!list) return;
+      const line = window.innerHeight * 0.65;
+      const { top, height } = list.getBoundingClientRect();
+      fill.set(Math.min(1, Math.max(0, (line - top) / height)));
+      const jobs = [...list.querySelectorAll("ol > li")];
+      setReachedCount(jobs.filter((job) => job.getBoundingClientRect().top < line).length);
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    schedule();
+    document.addEventListener("scroll", schedule, { capture: true, passive: true });
+    window.addEventListener("resize", schedule);
+    return () => {
+      cancelAnimationFrame(frame);
+      document.removeEventListener("scroll", schedule, { capture: true });
+      window.removeEventListener("resize", schedule);
+    };
+  }, [fill]);
+
   return (
     <>
-      <motion.div variants={textVariant()}>
-        <p className={`${styles.sectionSubText} text-center`}>
-          What I have done so far
-        </p>
-        <h2
-          className={`${styles.sectionHeadText} animate-text bg-gradient-to-r from-teal-500 via-purple-500 to-orange-500 bg-clip-text text-transparent font-black text-center`}
-        >
-          Experience.
-        </h2>
-      </motion.div>
+      <p className={styles.sectionSubText}>What I have done so far</p>
+      <h2
+        className={`${styles.sectionHeadText} animate-text bg-gradient-to-r from-teal-500 via-purple-500 to-orange-500 bg-clip-text text-transparent font-black`}
+      >
+        Experience.
+      </h2>
+      <p className="mt-3 text-secondary text-[17px] max-w-3xl leading-[30px]">
+        I started by checking LiDAR data for self-driving cars. Today I build online stores, learning platforms and IoT systems for companies in Canada and the Philippines.
+      </p>
 
-      <div className="mt-20 flex flex-col">
-        <VerticalTimeline>
-          {experiences.map((experience, index) => (
-            <ExperienceCard
-              key={`experience-${index}`}
-              experience={experience}
-            />
+      <div ref={listRef} className="relative mt-14">
+        <div aria-hidden="true" className="absolute left-[11px] lg:left-[253px] top-2 bottom-0 w-[2px] bg-white/15">
+          <motion.div
+            className="w-full h-full"
+            style={{
+              clipPath: reducedMotion ? "none" : clipPath,
+              background: "linear-gradient(#2dd4bf, #2dd4bf 40%, #f472b6 55%, #a78bfa 70%, #2dd4bf 85%, #fb923c)",
+            }}
+          />
+        </div>
+        <ol className="space-y-16 lg:space-y-20">
+          {experiences.map((role, index) => (
+            <Role key={`${role.company}-${role.date}`} role={role} reached={reducedMotion || index < reachedCount} />
           ))}
-        </VerticalTimeline>
+        </ol>
       </div>
     </>
   );

@@ -1,0 +1,28 @@
+import networkingPicture from "./networking.webp";
+import networkingThumb from "./thumbs/networking.webp";
+import workspacePicture from "./workspace.webp";
+import workspaceThumb from "./thumbs/workspace.webp";
+import cybersecurityPicture from "./cybersecurity.webp";
+import cybersecurityThumb from "./thumbs/cybersecurity.webp";
+import imageClassificationPicture from "./image-classification.webp";
+import imageClassificationThumb from "./thumbs/image-classification.webp";
+import mysqlPicture from "./mysql.webp";
+import mysqlThumb from "./thumbs/mysql.webp";
+import cybersecurityIntroPicture from "./cybersecurity-intro.webp";
+import cybersecurityIntroThumb from "./thumbs/cybersecurity-intro.webp";
+import supportPicture from "./support.webp";
+import supportThumb from "./thumbs/support.webp";
+import hubspotPicture from "./hubspot.webp";
+import hubspotThumb from "./thumbs/hubspot.webp";
+import laravelPicture from "./laravel.webp";
+import laravelThumb from "./thumbs/laravel.webp";
+
+export const networking = { src: networkingPicture, thumb: networkingThumb, width: 872, height: 581 };
+export const workspace = { src: workspacePicture, thumb: workspaceThumb, width: 1373, height: 1068 };
+export const cybersecurity = { src: cybersecurityPicture, thumb: cybersecurityThumb, width: 1361, height: 1044 };
+export const imageClassification = { src: imageClassificationPicture, thumb: imageClassificationThumb, width: 1017, height: 728 };
+export const mysql = { src: mysqlPicture, thumb: mysqlThumb, width: 1133, height: 835 };
+export const cybersecurityIntro = { src: cybersecurityIntroPicture, thumb: cybersecurityIntroThumb, width: 1287, height: 986 };
+export const support = { src: supportPicture, thumb: supportThumb, width: 870, height: 581 };
+export const hubspot = { src: hubspotPicture, thumb: hubspotThumb, width: 1288, height: 963 };
+export const laravel = { src: laravelPicture, thumb: laravelThumb, width: 1012, height: 690 };

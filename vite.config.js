@@ -12,6 +12,8 @@ export default defineConfig({
     sourcemap: enableSourceMaps,
     target: 'esnext',            // modern browsers only → smaller bundles
     cssCodeSplit: true,          // split CSS per chunk for faster parsing
+    // Only tiny files go inside the script. The thumbnails load when they are needed.
+    assetsInlineLimit: 1024,
     // Keep three.js in its own chunk so the app code can be cached and
     // re-deployed independently of the 3D runtime.
     rollupOptions: {

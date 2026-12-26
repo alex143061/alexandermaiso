@@ -7,12 +7,18 @@ import labz from "../assets/galleries/labz";
 import paw from "../assets/galleries/paw";
 import pautang from "../assets/galleries/pautang";
 import lost from "../assets/galleries/lost";
+import catwaste from "../assets/galleries/catwaste";
+import roadwatch from "../assets/galleries/roadwatch";
 import robot from "../assets/galleries/robot";
 import { qrOrderingGallery } from "../assets/qr-ordering";
 import { wpLeadsGallery } from "../assets/wp-leads-gallery";
+import { slugify } from "../utils/slugify";
+
+// Page anchor for a project, e.g. "WP Leads" -> "project-wp-leads".
+export const projectId = ({ name }) => `project-${slugify(name)}`;
 
 // Order matters: strongest work first. Every project needs a `gallery`.
-// Leave codeUrl / liveUrl out when there is no real link.
+// Leave codeUrl / liveUrl / articleUrl out when there is no real link.
 export const projects = [
   {
     name: "QR Ordering for Restaurants",
@@ -61,6 +67,34 @@ export const projects = [
     tags: ["Next.js", "React", "TypeScript", "Supabase", "Tailwind CSS"],
     gallery: lex,
     liveUrl: "https://lex-karaoke.vercel.app/",
+  },
+  {
+    name: "ROADWATCH",
+    type: "IoT device",
+    summary: "A portable road inspection device. One press of a button photographs the damage and records where it is.",
+    highlights: [
+      "ESP32-CAM, GPS module and capture button, wired and programmed by me",
+      "Saves each photo to Google Drive, and its position to a Google Sheet with a map link",
+      "The board serves its own control page with live video, so no laptop is needed",
+      "Cammy, my Android app, shows the live camera and GPS on a phone",
+      "No server to pay for: a Wi-Fi hotspot and a free Google account are enough",
+    ],
+    tags: ["ESP32-CAM", "C++", "Arduino", "GPS", "Google Apps Script", "Google Sheets", "Android"],
+    gallery: roadwatch,
+    articleUrl: "/blog#roadwatch",
+  },
+  {
+    name: "Cat Waste Detection System",
+    type: "Computer vision and IoT",
+    summary: "A self-cleaning litter box. A camera spots cat waste with a YOLO model I trained, and a motor cleans it up.",
+    highlights: [
+      "Custom YOLO model, trained in Google Colab and run on a Raspberry Pi",
+      "Ultrasonic sensor checks that the cat has left before cleaning starts",
+      "Motor with limit switches at both ends, so it knows where to stop",
+      "Load cell weighs the litter box and sends the result to a PHP server",
+    ],
+    tags: ["Python", "YOLO", "OpenCV", "Raspberry Pi", "Google Colab", "PHP"],
+    gallery: catwaste,
   },
   {
     name: "Headless E-commerce Store",

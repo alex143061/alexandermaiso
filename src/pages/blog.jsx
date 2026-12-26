@@ -5,6 +5,7 @@ import { FiArrowRight, FiCalendar, FiX } from "react-icons/fi";
 import { StarsCanvas } from "../components/canvas";
 import { usePageMeta } from "../hooks/usePageMeta";
 import { Footer } from "../components";
+import { slugify } from "../utils/slugify";
 
 import iotImg from "../blogimages/iot.webp";
 import wraithKingImg from "../blogimages/wraith-king.webp";
@@ -165,8 +166,14 @@ const PostModal = ({ post, isOpen, onClose }) => {
   );
 };
 
+// A link like /blog#roadwatch opens that article right away.
+const postFromLink = () => {
+  const id = window.location.hash.slice(1);
+  return (id && blogPosts.find((post) => slugify(post.title).startsWith(id))) || null;
+};
+
 const Blog = () => {
-  const [selectedPost, setSelectedPost] = useState(null);
+  const [selectedPost, setSelectedPost] = useState(postFromLink);
 
   usePageMeta({
     title: "Blog | Alexander Maiso (Alex) — IoT, Cybersecurity, Robotics & Gaming",
