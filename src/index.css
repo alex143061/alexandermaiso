@@ -770,3 +770,58 @@ nav {
 .nav-spark {
   animation: nav-spark 1.8s ease-out infinite;
 }
+
+/* Hero: the 3D robot. The canvas always fills the first screen, also where other canvases are kept small. */
+.hero-robot {
+  animation: hero-robot-in 0.8s ease-out both;
+}
+
+.hero-robot canvas {
+  max-width: none !important;
+  max-height: none !important;
+}
+
+@keyframes hero-robot-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Blog: the drawing of an article grows into its place on the next page. */
+::view-transition-group(blog-poster) {
+  overflow: clip;
+  border-radius: 1rem;
+  animation-duration: 0.5s;
+  animation-timing-function: cubic-bezier(0.3, 0.9, 0.2, 1);
+}
+
+::view-transition-old(blog-poster),
+::view-transition-new(blog-poster) {
+  left: 50%;
+  width: auto;
+  height: 100%;
+  object-fit: cover;
+  translate: -50% 0;
+  animation: none;
+}
+
+::view-transition-old(blog-poster) {
+  z-index: 1;
+  animation: blog-poster-out 0.12s linear both;
+}
+
+::view-transition-new(blog-poster) {
+  min-width: 100%;
+}
+
+@keyframes blog-poster-out {
+  to { opacity: 0; }
+}
+
+/* The menu stays above the drawing while it grows. */
+.menu-bar {
+  view-transition-name: menu-bar;
+}
+
+::view-transition-group(menu-bar) {
+  z-index: 1;
+}

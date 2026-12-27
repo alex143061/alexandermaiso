@@ -81,7 +81,7 @@ export const projects = [
     ],
     tags: ["ESP32-CAM", "C++", "Arduino", "GPS", "Google Apps Script", "Google Sheets", "Android"],
     gallery: roadwatch,
-    articleUrl: "/blog#roadwatch",
+    articleUrl: "/blog/roadwatch",
   },
   {
     name: "Cat Waste Detection System",

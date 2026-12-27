@@ -6,7 +6,7 @@
 
   <url>
     <loc>https://alexandermaiso.vercel.app/</loc>
-    <lastmod>2026-10-20</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
@@ -14,8 +14,50 @@
 
   <url>
     <loc>https://alexandermaiso.vercel.app/blog</loc>
-    <lastmod>2026-10-20</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+  </url>
+
+  <url>
+    <loc>https://alexandermaiso.vercel.app/blog/roadwatch</loc>
+    <lastmod>2026-12-27</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.6</priority>
+  </url>
+
+  <url>
+    <loc>https://alexandermaiso.vercel.app/blog/wraith-king</loc>
+    <lastmod>2026-12-27</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.6</priority>
+  </url>
+
+  <url>
+    <loc>https://alexandermaiso.vercel.app/blog/internet-of-things</loc>
+    <lastmod>2026-12-27</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.6</priority>
+  </url>
+
+  <url>
+    <loc>https://alexandermaiso.vercel.app/blog/dota-2</loc>
+    <lastmod>2026-12-27</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.6</priority>
+  </url>
+
+  <url>
+    <loc>https://alexandermaiso.vercel.app/blog/cybersecurity</loc>
+    <lastmod>2026-12-27</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.6</priority>
+  </url>
+
+  <url>
+    <loc>https://alexandermaiso.vercel.app/blog/robotics</loc>
+    <lastmod>2026-12-27</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.6</priority>
   </url>
 </urlset>

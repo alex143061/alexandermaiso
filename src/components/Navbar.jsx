@@ -216,7 +216,8 @@ const Navbar = () => {
 
   const onHome = pathname === "/";
   const { position, current } = usePagePosition(onHome);
-  const page = pageLinks.findIndex(({ paths }) => paths.includes(pathname));
+  // A page can have more pages under it, such as /blog/roadwatch.
+  const page = pageLinks.findIndex(({ paths }) => paths.some((path) => `${pathname}/`.startsWith(`${path}/`)));
   // The lit link: a section on the home page, or the page itself.
   const lit = onHome ? current : page < 0 ? -1 : navLinks.length + page;
 
@@ -290,7 +291,7 @@ const Navbar = () => {
       </AnimatePresence>
 
       <motion.header
-        className={`fixed inset-x-0 top-3 sm:top-4 px-3 sm:px-6 ${open ? "z-[9991]" : "z-20"}`}
+        className={`menu-bar fixed inset-x-0 top-3 sm:top-4 px-3 sm:px-6 ${open ? "z-[9991]" : "z-20"}`}
         initial={reducedMotion ? false : { y: -90 }}
         animate={{ y: 0 }}
         transition={{ duration: 0.6, ease: "easeOut" }}

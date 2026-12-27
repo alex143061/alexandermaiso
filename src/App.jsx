@@ -132,15 +132,18 @@ const App = () => {
             }
           />
 
-          {/* Blog Route */}
-          <Route
-            path="/blog"
-            element={
-              <div className="relative z-0 min-h-screen pt-28">
-                <Blog />
-              </div>
-            }
-          />
+          {/* Blog: the list, and one page for every article */}
+          {["/blog", "/blog/:slug"].map((path) => (
+            <Route
+              key={path}
+              path={path}
+              element={
+                <div className="relative z-0 min-h-screen pt-28">
+                  <Blog />
+                </div>
+              }
+            />
+          ))}
 
           {/* Any other URL: every path now serves the app (see vercel.json), so
               unknown ones need a real "not found" page instead of a blank screen. */}

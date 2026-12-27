@@ -1,10 +1,14 @@
-import React, { Suspense, lazy } from "react";
-import { motion } from "framer-motion";
+import React, { Suspense, lazy, useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 
 import { styles } from "../styles";
+import robotPhoto from "../assets/line-follower-photo.webp";
+import { projectId } from "../constants/projects";
 import { textVariant, fadeIn } from "../utils/motion";
 
 import { Cursor, useTypewriter } from "react-simple-typewriter";
+
+import CanvasBoundary from "./canvas/CanvasBoundary";
 
 import {
   BsTwitter,
@@ -16,9 +20,11 @@ import {
 } from "react-icons/bs";
 
 // three.js is heavy - load the hero canvas as a separate chunk.
-const DeskCanvas = lazy(() => import("./canvas/Desk"));
+const LineFollower = lazy(() => import("./canvas/LineFollower"));
 
 const Hero = () => {
+  const [playing, setPlaying] = useState(true);
+  const reducedMotion = useReducedMotion();
   const [text, count] = useTypewriter({
     words: [
      "<CreativeThinker />",
@@ -71,22 +77,61 @@ const Hero = () => {
           </motion.p>
         </div>
       </div>
-      <Suspense fallback={null}>
-        <div className="hero-canvas-overlay absolute inset-0 z-50">
-          <DeskCanvas />
+      <CanvasBoundary>
+        <Suspense fallback={null}>
+          <div className="hero-canvas-overlay absolute inset-0 z-50">
+            <LineFollower playing={playing} />
+          </div>
+        </Suspense>
+      </CanvasBoundary>
+
+      {/* The 3D robot is a copy of a real one, so the photo of the real one is next to it. */}
+      <div
+        className={`${styles.paddingX} absolute inset-x-0 bottom-6 sm:bottom-10 [@media(max-height:480px)]:bottom-3 max-w-7xl mx-auto z-[60] pointer-events-none`}
+      >
+        <div className="flex items-center gap-4 w-[calc(100%-84px)] sm:w-[400px]">
+          <a
+            href={`#${projectId({ name: "Line Follower Robot" })}`}
+            aria-label="See the real line follower robot in Projects"
+            className="shrink-0 pointer-events-auto rounded-lg"
+          >
+            <img
+              src={robotPhoto}
+              alt="My real line follower robot on a black line"
+              className="w-[84px] sm:w-[112px] h-auto rounded-lg border border-white/20 hover:border-teal-400 transition-colors"
+              width="112"
+              height="84"
+            />
+          </a>
+          <div className="text-[14px] leading-[20px] sm:text-[15px] sm:leading-[23px] text-secondary">
+            <p>
+              <span className="text-white font-semibold">I built this robot.</span>{" "}
+              <span className="[@media(hover:none)]:hidden">Move your mouse to lead its 3D copy along the line.</span>
+              <span className="hidden [@media(hover:none)]:inline">Tap the floor to lead its 3D copy.</span>
+            </p>
+            {!reducedMotion && (
+              <button
+                type="button"
+                onClick={() => setPlaying((on) => !on)}
+                aria-label={playing ? "Pause the robot" : "Start the robot"}
+                className="mt-1 pointer-events-auto text-white underline underline-offset-4 decoration-white/40 hover:decoration-white"
+              >
+                {playing ? "Pause" : "Play"}
+              </button>
+            )}
+          </div>
         </div>
-      </Suspense>
+      </div>
 
-
-      <div className="absolute xs:bottom-10 bottom-32 w-full flex justify-center items-center z-[60]">
+      <div className="absolute bottom-36 lg:bottom-10 [@media(max-height:480px)]:hidden [@media(max-width:359px)]:hidden w-full flex justify-center items-center z-[60] pointer-events-none">
         <a
           href="#about"
           aria-label="Scroll down to the About section"
-          className="rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-400"
+          className="pointer-events-auto rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-400"
         >
           <div className="w-[35px] h-[64px] rounded-3xl border-4 border-secondary flex justify-center items-start p-2">
             <motion.div
-              animate={{ y: [0, 24, 0] }}
+              animate={reducedMotion ? undefined : { y: [0, 24, 0] }}
               transition={{
                 duration: 1.5,
                 repeat: Infinity,
@@ -98,7 +143,7 @@ const Hero = () => {
         </a>
       </div>
 
-      <div className="absolute right-2 sm:right-5 top-1/2 -translate-y-1/2 flex flex-col gap-3 sm:gap-5 items-center md:mt-10 mt-5 md:gap-12 z-[60]">
+      <div className="absolute right-2 sm:right-5 top-1/2 -translate-y-1/2 flex flex-col gap-3 sm:gap-5 items-center md:mt-10 mt-5 md:gap-12 [@media(max-height:480px)]:!gap-2 [@media(max-height:480px)]:!mt-0 z-[60]">
         <a
           href="https://www.linkedin.com/in/alexander-maiso/"
           target="_blank"

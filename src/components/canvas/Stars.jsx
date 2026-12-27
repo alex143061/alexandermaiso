@@ -2,6 +2,7 @@ import { useState, useRef, Suspense } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Points, PointMaterial, Preload } from "@react-three/drei";
 import * as random from "maath/random/dist/maath-random.esm";
+import CanvasBoundary from "./CanvasBoundary";
 
 const Stars = (props) => {
   const ref = useRef();
@@ -47,19 +48,21 @@ const StarsCanvas = ({ fixed = false }) => {
       aria-hidden="true"
       style={{ width: "100%", height: "100%" }}
     >
-      <Canvas
-        className="w-full h-full"
-        camera={{ position: [0, 0, 1] }}
-        dpr={[1, 1.5]}
-        frameloop="always"
-        gl={{ antialias: false, powerPreference: "low-power", alpha: true }}
-      >
-        <Suspense fallback={null}>
-          <Stars />
-        </Suspense>
+      <CanvasBoundary>
+        <Canvas
+          className="w-full h-full"
+          camera={{ position: [0, 0, 1] }}
+          dpr={[1, 1.5]}
+          frameloop="always"
+          gl={{ antialias: false, powerPreference: "low-power", alpha: true }}
+        >
+          <Suspense fallback={null}>
+            <Stars />
+          </Suspense>
 
-        <Preload all />
-      </Canvas>
+          <Preload all />
+        </Canvas>
+      </CanvasBoundary>
     </div>
   );
 };

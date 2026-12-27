@@ -3,6 +3,7 @@ import { Canvas } from "@react-three/fiber";
 import { OrbitControls, Preload, useGLTF } from "@react-three/drei";
 
 import CanvasLoader from "../Loader";
+import CanvasBoundary from "./CanvasBoundary";
 
 const Earth = ({ isMobile }) => {
   const earth = useGLTF("./planet/scene.gltf");
@@ -36,31 +37,33 @@ const EarthCanvas = () => {
   }, []);
 
   return (
-    <Canvas
-      className="w-full h-full"
-      shadows
-      frameloop='demand'
-      dpr={isMobile ? [1, 1.5] : [1, 1.5]}
-      gl={{ preserveDrawingBuffer: false, premultipliedAlpha: false }}
-      camera={{
-        fov: isMobile ? 55 : isTablet ? 48 : 45,
-        near: 0.1,
-        far: 200,
-        position: isMobile ? [-2, 2, 5] : isTablet ? [-3, 3, 5] : [-4, 3, 6],
-      }}
-    >
-      <Suspense fallback={<CanvasLoader />}>
-        <OrbitControls
-          autoRotate
-          enableZoom={isMobile ? true : false}
-          maxPolarAngle={Math.PI / 2}
-          minPolarAngle={Math.PI / 2}
-        />
-        <Earth isMobile={isMobile} />
+    <CanvasBoundary>
+      <Canvas
+        className="w-full h-full"
+        shadows
+        frameloop='demand'
+        dpr={isMobile ? [1, 1.5] : [1, 1.5]}
+        gl={{ preserveDrawingBuffer: false, premultipliedAlpha: false }}
+        camera={{
+          fov: isMobile ? 55 : isTablet ? 48 : 45,
+          near: 0.1,
+          far: 200,
+          position: isMobile ? [-2, 2, 5] : isTablet ? [-3, 3, 5] : [-4, 3, 6],
+        }}
+      >
+        <Suspense fallback={<CanvasLoader />}>
+          <OrbitControls
+            autoRotate
+            enableZoom={isMobile ? true : false}
+            maxPolarAngle={Math.PI / 2}
+            minPolarAngle={Math.PI / 2}
+          />
+          <Earth isMobile={isMobile} />
 
-        <Preload all />
-      </Suspense>
-    </Canvas>
+          <Preload all />
+        </Suspense>
+      </Canvas>
+    </CanvasBoundary>
   );
 };
 
