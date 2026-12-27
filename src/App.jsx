@@ -12,11 +12,15 @@ import {
   Footer,
   AIChat,
 } from "./components";
+import CanvasBoundary from "./components/canvas/CanvasBoundary";
 import { usePageMeta } from "./hooks/usePageMeta";
 
 // The background star field pulls in three.js — defer it so the critical
 // path (nav, hero copy, sections) can paint immediately.
 const StarsCanvas = lazy(() => import("./components/canvas/Stars"));
+
+// The line follower robot that drives down the page with the visitor.
+const PageRobot = lazy(() => import("./components/canvas/PageRobot"));
 
 // Lazy-load the navbar so it doesn't block the initial render.
 const Navbar = lazy(() => import("./components/Navbar"));
@@ -63,6 +67,11 @@ const Home = () => {
         <Suspense fallback={null}>
           <StarsCanvas fixed />
         </Suspense>
+        <CanvasBoundary>
+          <Suspense fallback={null}>
+            <PageRobot />
+          </Suspense>
+        </CanvasBoundary>
         <div className="relative z-50 bg-no-repeat bg-center">
           <Hero />
         </div>

@@ -106,8 +106,8 @@ const Hero = () => {
           <div className="text-[14px] leading-[20px] sm:text-[15px] sm:leading-[23px] text-secondary">
             <p>
               <span className="text-white font-semibold">I built this robot.</span>{" "}
-              <span className="[@media(hover:none)]:hidden">Move your mouse to lead its 3D copy along the line.</span>
-              <span className="hidden [@media(hover:none)]:inline">Tap the floor to lead its 3D copy.</span>
+              <span className="[@media(hover:none)]:hidden">Move your mouse to lead its 3D copy, or scroll and it follows you.</span>
+              <span className="hidden [@media(hover:none)]:inline">Tap the floor to lead its 3D copy, or scroll and it follows you.</span>
             </p>
             {!reducedMotion && (
               <button

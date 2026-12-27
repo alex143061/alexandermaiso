@@ -772,13 +772,28 @@ nav {
 }
 
 /* Hero: the 3D robot. The canvas always fills the first screen, also where other canvases are kept small. */
+/* The big robot fades out while the one on the page takes over (see PageRobot.jsx). */
+.hero-canvas-overlay {
+  opacity: calc(1 - var(--robot-out, 0));
+}
+
+.page-track-start {
+  opacity: var(--robot-out, 0);
+}
+
 .hero-robot {
   animation: hero-robot-in 0.8s ease-out both;
 }
 
-.hero-robot canvas {
+.hero-robot canvas,
+.page-robot canvas {
   max-width: none !important;
   max-height: none !important;
+}
+
+.page-robot canvas {
+  width: 100% !important;
+  height: 100% !important;
 }
 
 @keyframes hero-robot-in {
