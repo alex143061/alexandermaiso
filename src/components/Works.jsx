@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
 import { useLocation } from "react-router-dom";
 
 import { styles } from "../styles";
@@ -9,6 +9,7 @@ import { SectionWrapper } from "../hoc";
 import { projects, projectId } from "../constants/projects";
 import ProjectSlideshow from "./ProjectSlideshow";
 import Tags from "./Tags";
+import { useMediaQuery } from "../hooks/useMediaQuery";
 
 const Highlights = ({ items, className = "" }) => (
   <ul className={`space-y-1.5 text-white-100 ${className}`}>
@@ -154,68 +155,54 @@ const ProjectShowcase = ({ project, active, slide, onSlideChange, onOpen, suspen
   </article>
 );
 
-// Small covers of all projects. Phones slide them sideways in two rows.
-const ProjectPicker = ({ current, onPick }) => {
-  const listRef = useRef(null);
-  const reducedMotion = useReducedMotion();
-
-  useEffect(() => {
-    const list = listRef.current;
-    const item = list.children[current];
-    list.scrollTo({
-      left: item.offsetLeft - (list.clientWidth - item.clientWidth) / 2,
-      behavior: reducedMotion ? "auto" : "smooth",
-    });
-  }, [current, reducedMotion]);
-
-  return (
-    <ul
-      ref={listRef}
-      aria-label="All projects"
-      className="no-scrollbar relative -mx-6 px-6 sm:mx-0 sm:px-0 grid grid-rows-2 grid-flow-col auto-cols-[128px] gap-x-3 gap-y-4 overflow-x-auto lg:grid-rows-none lg:grid-flow-row lg:grid-cols-7 lg:gap-x-4 lg:gap-y-5 lg:overflow-visible"
-    >
-      {projects.map((project, i) => {
-        const active = i === current;
-        return (
-          <li key={project.name}>
-            <button
-              type="button"
-              onClick={() => onPick(i)}
-              aria-current={active ? "true" : undefined}
-              className="group block w-full text-left rounded-lg"
+// Small covers of all projects. On phones the first two are larger, so all rows are full.
+const ProjectPicker = ({ current, onPick }) => (
+  <ul
+    aria-label="All projects"
+    className="grid grid-cols-6 sm:grid-cols-5 lg:grid-cols-7 gap-x-3 gap-y-4 lg:gap-x-4 lg:gap-y-5"
+  >
+    {projects.map((project, i) => {
+      const active = i === current;
+      return (
+        <li key={project.name} className={`${i < 2 ? "col-span-3" : "col-span-2"} sm:col-span-1`}>
+          <button
+            type="button"
+            onClick={() => onPick(i)}
+            aria-current={active ? "true" : undefined}
+            className="group block w-full text-left rounded-lg"
+          >
+            <span
+              className={`block overflow-hidden rounded-lg border-2 transition ${
+                active ? "border-teal-400 shadow-[0_0_22px_#2dd4bf59]" : "border-white/10 opacity-75 group-hover:opacity-100"
+              }`}
             >
-              <span
-                className={`block overflow-hidden rounded-lg border-2 transition ${
-                  active ? "border-teal-400 shadow-[0_0_22px_#2dd4bf59]" : "border-white/10 opacity-75 group-hover:opacity-100"
-                }`}
-              >
-                <img
-                  src={project.gallery[0].thumb}
-                  alt=""
-                  className="block w-full aspect-[16/10] object-cover transition-transform duration-500 group-hover:scale-105"
-                  loading="lazy"
-                  decoding="async"
-                  width="240"
-                  height="150"
-                />
-              </span>
-              <span
-                className={`mt-2 block min-h-[34px] text-[13px] leading-[17px] font-semibold transition-colors ${
-                  active ? "text-teal-400" : "text-white"
-                }`}
-              >
-                {project.name}
-              </span>
-            </button>
-          </li>
-        );
-      })}
-    </ul>
-  );
-};
+              <img
+                src={project.gallery[0].thumb}
+                alt=""
+                className="block w-full aspect-[16/10] object-cover transition-transform duration-500 group-hover:scale-105"
+                loading="lazy"
+                decoding="async"
+                width="240"
+                height="150"
+              />
+            </span>
+            <span
+              className={`mt-2 block min-h-[34px] text-[clamp(11px,3.3vw,13px)] leading-[17px] font-semibold transition-colors ${
+                active ? "text-teal-400" : "text-white"
+              }`}
+            >
+              {project.name}
+            </span>
+          </button>
+        </li>
+      );
+    })}
+  </ul>
+);
 
 const Works = () => {
   const topRef = useRef(null);
+  const wide = useMediaQuery("(min-width: 1024px)");
   const location = useLocation();
   const [current, setCurrent] = useState(0);
   const [selected, setSelected] = useState(null);
@@ -238,7 +225,7 @@ const Works = () => {
 
   const previous = (current - 1 + projects.length) % projects.length;
   const next = (current + 1) % projects.length;
-  // These buttons are under the project, so the page goes back up to the start of the new one.
+  // Shows a project from its start. Used by the buttons under it, and by the covers on small screens.
   const turnTo = (index) => {
     setCurrent(index);
     topRef.current.scrollIntoView();
@@ -257,7 +244,7 @@ const Works = () => {
       </p>
 
       <div className="mt-7 lg:mt-10">
-        <ProjectPicker current={current} onPick={setCurrent} />
+        <ProjectPicker current={current} onPick={wide ? setCurrent : turnTo} />
       </div>
 
       <div ref={topRef} className="relative mt-5 lg:mt-7 scroll-mt-24">
@@ -297,7 +284,10 @@ const Works = () => {
             <span className="hidden lg:inline">{projects[index].name}</span>
           </button>
         ))}
-        <p className="text-secondary text-[14px]">
+        <a href="#projects" className="lg:hidden py-2.5 text-white text-[14px] font-semibold underline underline-offset-4 decoration-teal-400">
+          All projects
+        </a>
+        <p className="hidden lg:block text-secondary text-[14px]">
           {current + 1} / {projects.length}
         </p>
       </div>

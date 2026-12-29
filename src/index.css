@@ -799,14 +799,6 @@ nav {
   animation: project-in 0.45s ease-out;
 }
 
-.no-scrollbar {
-  scrollbar-width: none;
-}
-
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
-}
-
 @keyframes hero-robot-in {
   from { opacity: 0; }
   to { opacity: 1; }

@@ -184,9 +184,9 @@ const About = () => {
             </p>
           </>
         </div>
-        <ul className="mt-7 -mx-6 px-6 sm:mx-0 sm:px-0 flex lg:grid lg:grid-cols-5 gap-4 overflow-x-auto lg:overflow-visible snap-x scroll-px-6 sm:scroll-px-0 pb-3">
+        <ul className="mt-6 sm:mt-7 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-x-3 gap-y-5 sm:gap-4 pb-3">
           {wordpressProjects.map((project) => (
-            <li key={project.name} className="w-[220px] sm:w-[270px] lg:w-auto shrink-0 snap-start">
+            <li key={project.name} className="first:col-span-2 sm:first:col-span-1">
               <a href={`#${projectId(project)}`} className="group block">
                 <span className="block overflow-hidden rounded-lg">
                   <img
