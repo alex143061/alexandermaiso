@@ -35,9 +35,21 @@ const Hero = () => {
   const [playing, setPlaying] = useState(true);
   const reducedMotion = useReducedMotion();
   const [text, count] = useTypewriter({
-    words: ["IoT engineer", "Full-stack developer", "CMS developer"],
+    words: [
+     "<CreativeThinker />",
+      "IoTEnthusiast & Innovator",
+      "ML Explorer",
+      "ProblemSolverByNature",
+      "CodeCraftsman",
+      "TinkeringWithTech",
+      "ArduinoToAI",
+      "FromPrototypeToProduction",
+      "AlwaysLearning",
+      "EngineeringImagination",
+      
+    ],
     loop: true,
-    delaySpeed: 1800,
+    delaySpeed: 1000,
   });
 
   return (

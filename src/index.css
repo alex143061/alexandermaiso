@@ -601,9 +601,89 @@ nav {
   touch-action: pan-y pinch-zoom !important;
 }
 
-/* Pauses the CSS animations inside a paused scene. */
+/* Overview: signals moving through the exploded product model. */
+@keyframes signal-rise {
+  0% { top: 0; opacity: 0; }
+  12%, 88% { opacity: 1; }
+  100% { top: calc(100% - 26px); opacity: 0; }
+}
+
+.signal-pulse {
+  animation: signal-rise 3.2s linear infinite;
+}
+
+@keyframes signal-blink {
+  50% { opacity: 0.25; }
+}
+
+.signal-led {
+  animation: signal-blink 1.2s ease-in-out infinite;
+}
+
+/* The site sets Poppins on every element, so code needs its own rule. */
+.model-code,
+.model-code * {
+  font-family: ui-monospace, "Cascadia Code", Consolas, Menlo, monospace;
+}
+
+@keyframes signal-flow {
+  to { stroke-dashoffset: -32; }
+}
+
+.signal-flow {
+  animation: signal-flow 1s linear infinite;
+}
+
+@keyframes road-scroll {
+  to { transform: translateX(-480px); }
+}
+
+.road-scroll {
+  animation: road-scroll 6s linear infinite;
+}
+
+@keyframes camera-view {
+  0%, 100% { opacity: 0.2; }
+  50% { opacity: 0.4; }
+}
+
+.camera-view {
+  animation: camera-view 1.3s ease-in-out infinite;
+}
+
+@keyframes radio-wave {
+  from { transform: scale(0.15); opacity: 1; }
+  to { transform: scale(1); opacity: 0; }
+}
+
+.radio-wave {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: radio-wave 2.4s linear infinite;
+}
+
 .model-paused * {
   animation-play-state: paused !important;
+}
+
+.road-strip {
+  fill: transparent;
+  cursor: crosshair;
+}
+
+.map-cell {
+  cursor: crosshair;
+}
+
+.map-cell circle {
+  fill: #fbbf24;
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (hover: hover) {
+  .road-strip:hover { fill: rgb(251 191 36 / 0.35); }
+  .map-cell:hover circle { opacity: 0.6; }
 }
 
 /* Technologies: dots of light that run along the wires. */

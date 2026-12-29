@@ -7,7 +7,7 @@ import { projectId } from "../constants/projects";
 import { SectionWrapper } from "../hoc";
 import Tags from "./Tags";
 
-// The same colors as the kinds of work in the Overview.
+// The same colors as the layers in the Overview.
 const FIELD_COLORS = {
   cms: "#2dd4bf",
   iot: "#f472b6",
@@ -18,7 +18,7 @@ const FIELD_COLORS = {
 const linkClass = "inline-block py-1.5 lg:py-1 text-white text-[14px] lg:text-[15px] font-semibold underline underline-offset-4 hover:no-underline";
 
 const Role = ({ role, reached, startOpen }) => {
-  // Details stay folded, so all jobs fit in a few screens.
+  // Phones keep the details folded, so all jobs fit in a few screens. Wide screens always show them.
   const [open, setOpen] = useState(startOpen);
   const detailsId = `${jobId(role)}-details`;
   const color = FIELD_COLORS[role.field];
@@ -46,7 +46,7 @@ const Role = ({ role, reached, startOpen }) => {
         <p className="mt-3 lg:mt-4 text-white-100 text-[16px] leading-[25px] lg:text-[17px] lg:leading-[27px] max-w-[38em]">{role.summary}</p>
         <div
           id={detailsId}
-          className={`grid transition-[grid-template-rows,visibility] duration-500 ${
+          className={`grid transition-[grid-template-rows,visibility] duration-500 lg:visible lg:grid-rows-[1fr] ${
             open ? "visible grid-rows-[1fr]" : "invisible grid-rows-[0fr]"
           }`}
         >
@@ -64,14 +64,14 @@ const Role = ({ role, reached, startOpen }) => {
             </div>
           </div>
         </div>
-        <div className={`mt-2 lg:mt-3 flex flex-wrap gap-x-4 lg:gap-x-6`}>
+        <div className={`mt-2 lg:mt-4 flex flex-wrap gap-x-4 lg:gap-x-6 ${role.project || role.site ? "" : "lg:hidden"}`}>
           <button
             type="button"
             onClick={() => setOpen((on) => !on)}
             aria-expanded={open}
             aria-controls={detailsId}
             aria-label={`${open ? "Hide" : "Show"} details of ${role.company}`}
-            className={linkClass}
+            className={`lg:hidden ${linkClass}`}
             style={{ textDecorationColor: color }}
           >
             {open ? "Less" : "Details"}
@@ -161,7 +161,7 @@ const Experience = () => {
             }}
           />
         </div>
-        <ol className="space-y-9 lg:space-y-12">
+        <ol className="space-y-9 lg:space-y-20">
           {experiences.map((role, index) => (
             <Role key={`${role.company}-${role.date}`} role={role} reached={reducedMotion || index < reachedCount} startOpen={index === 0} />
           ))}

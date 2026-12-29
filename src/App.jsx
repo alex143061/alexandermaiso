@@ -70,11 +70,11 @@ const Home = () => {
           <About />
         </div>
         <div className="relative z-10">
-          <Works />
+          <Experience />
         </div>
         <div className="relative z-10">
-          <Experience />
           <Tech />
+          <Works />
         </div>
         <div className="relative z-10">
           <Feedbacks />
