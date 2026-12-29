@@ -55,9 +55,9 @@ import { projects } from "./projects";
 // In the order of the page. `id` is the section the link goes to.
 export const navLinks = [
   { id: "about", title: "Overview", color: "#2dd4bf" },
+  { id: "projects", title: "Projects", color: "#f472b6" },
   { id: "work", title: "Experience", color: "#38bdf8" },
   { id: "tech", title: "Technologies", color: "#a78bfa" },
-  { id: "projects", title: "Projects", color: "#f472b6" },
   { id: "certifications", title: "Certifications", color: "#fb923c" },
   { id: "contact", title: "Contact", color: "#fbbf24" },
 ];

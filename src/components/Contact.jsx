@@ -76,7 +76,7 @@ const Contact = () => {
   };
 
   return (
-    <div className="xl:mt-12 flex xl:flex-row flex-col gap-4 sm:gap-10 overflow-hidden">
+    <div className="xl:mt-12 flex xl:flex-row xl:items-center flex-col gap-4 sm:gap-10 overflow-hidden">
       <motion.div
         variants={slideIn("left", "tween", 0.2, 1)}
         className="flex-[0.75] bg-black-100 p-5 sm:p-8 rounded-2xl"
@@ -123,7 +123,7 @@ const Contact = () => {
           <label className="flex flex-col">
             <span className="text-white font-medium mb-2 sm:mb-4">Your Message</span>
             <textarea
-              rows={7}
+              rows={4}
               name="message"
               value={form.message}
               onChange={handleChange}
@@ -137,7 +137,7 @@ const Contact = () => {
             type="submit"
             disabled={loading}
             aria-busy={loading}
-            className="bg-tertiary py-3 px-8 rounded-xl outline-none w-fit text-white font-bold shadow-md shadow-primary disabled:opacity-60 disabled:cursor-not-allowed focus-visible:ring-2 focus-visible:ring-teal-400"
+            className="bg-teal-400 hover:bg-teal-300 py-3 px-8 rounded-lg outline-none w-fit text-primary font-semibold transition-colors disabled:opacity-60 disabled:cursor-not-allowed focus-visible:ring-2 focus-visible:ring-teal-400"
           >
             {loading ? "Sending..." : "Send"}
           </button>
@@ -146,7 +146,7 @@ const Contact = () => {
 
       <motion.div
         variants={slideIn("right", "tween", 0.2, 1)}
-        className="earth-box xl:flex-1 xl:h-auto md:h-[550px] h-[300px]"
+        className="earth-box xl:flex-1 xl:h-[620px] md:h-[550px] h-[300px]"
       >
         <Suspense fallback={null}>
           <EarthCanvas />
