@@ -43,8 +43,8 @@ const Footer = () => {
   };
 
   return (
-    <footer className="relative mt-20 border-t border-white/10 bg-black/40 backdrop-blur-xl">
-      <div className="max-w-7xl mx-auto px-6 sm:px-8 pt-16 pb-8">
+    <footer className="relative mt-6 sm:mt-20 border-t border-white/10 bg-black/40 backdrop-blur-xl">
+      <div className="max-w-7xl mx-auto px-6 sm:px-8 pt-10 sm:pt-16 pb-8">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 lg:gap-8">
 
           {/* Column 1: Brand */}
@@ -89,7 +89,7 @@ const Footer = () => {
           {/* Column 2: Quick Links */}
           <div>
             <h4 className="text-sm font-bold text-white uppercase tracking-wider mb-5">Quick Links</h4>
-            <ul className="space-y-3">
+            <ul className="flex flex-wrap gap-x-6 gap-y-3 md:block md:space-y-3">
               {quickLinks.map((link) => (
                 <li key={link.name}>
                   <Link

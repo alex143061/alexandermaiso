@@ -21,7 +21,8 @@ const TOUR = Array.from({ length: mostTools }, (_, i) => toolGroups.map((group) 
 // Draws every wire like a trace on a circuit board: down from the tool, along the gap
 // under its row, up or down the bus, then into the project. `boxOf` gives the position
 // of a tool or project on the board.
-const routeWires = (tools, placeNames, boxOf) => {
+// `compact`: phones have a narrower gap between the tools and the projects.
+const routeWires = (tools, placeNames, boxOf, compact) => {
   const starts = tools.map((tool) => {
     const box = boxOf(tool.name);
     return { tool, x: box.left + box.width / 2, y: box.bottom };
@@ -41,7 +42,7 @@ const routeWires = (tools, placeNames, boxOf) => {
     return [...wires]
       .sort((a, b) => Math.abs(b.gapY - pad.y) - Math.abs(a.gapY - pad.y))
       .map(({ tool, x, y, gapY }, lane) => {
-        const busX = pad.x - 34 - lane * 7;
+        const busX = pad.x - (compact ? 13 + lane * Math.min(3, 12 / wires.length) : 34 + lane * 7);
         const rise = pad.y - gapY;
         const bend = Math.min(10, Math.abs(rise) / 2);
         const turn = Math.sign(rise) * bend;
@@ -69,7 +70,7 @@ const Tool = ({ tool, lit, nodeRef, ...props }) => (
   <button
     ref={nodeRef}
     type="button"
-    className="relative z-10 h-11 px-3 flex items-center gap-2.5 rounded-lg border text-white text-[15px] font-semibold whitespace-nowrap transition-all duration-300"
+    className="relative z-10 h-10 w-10 lg:h-11 lg:w-auto lg:px-3 flex items-center justify-center gap-2.5 rounded-lg border text-white text-[15px] font-semibold whitespace-nowrap transition-all duration-300"
     style={{
       background: lit ? `linear-gradient(${tool.color}33, ${tool.color}33), #0d0a20` : "#0d0a20",
       borderColor: lit ? tool.color : "#ffffff24",
@@ -78,7 +79,7 @@ const Tool = ({ tool, lit, nodeRef, ...props }) => (
     {...props}
   >
     <tool.Icon aria-hidden="true" className="w-5 h-5 shrink-0" style={{ color: tool.color }} />
-    {tool.name}
+    <span className="sr-only lg:not-sr-only">{tool.name}</span>
     <span className="sr-only">, used in {tool.usedIn.join(", ")}</span>
   </button>
 );
@@ -88,7 +89,7 @@ const Tech = () => {
   const nodes = useRef({});
   const resumeTimer = useRef(0);
   const reducedMotion = useReducedMotion();
-  // Wide screens show the wires. Small screens list the projects under each group.
+  // Small screens show the tools as icons, with the name of the lit one above the board.
   const wide = useMediaQuery("(min-width: 1024px)");
   const seen = useInView(boardRef, { once: true, amount: 0.2 });
   const inView = useInView(boardRef);
@@ -96,7 +97,6 @@ const Tech = () => {
   const [step, setStep] = useState(0);
   // What the visitor points at: { type: "tool" or "place", name }.
   const [pointed, setPointed] = useState(null);
-  const [chosen, setChosen] = useState({});
   const [boardSize, setBoardSize] = useState("");
   // The drawn wires, and what they belong to. Old wires stay until the new ones are ready.
   const [wiring, setWiring] = useState({ key: "", wires: [] });
@@ -109,8 +109,10 @@ const Tech = () => {
   const litPlaces = active?.type === "place" ? [active.name] : litTools[0]?.usedIn ?? [];
   const padColor = active?.type === "place" ? "#ffffff" : litTools[0]?.color;
 
+  const LitIcon = litTools[0]?.Icon;
+
   const moving = playing && inView && !reducedMotion;
-  const touring = moving && wide && !pointed;
+  const touring = moving && !pointed;
 
   useEffect(() => {
     if (!touring) return undefined;
@@ -129,7 +131,7 @@ const Tech = () => {
   }, []);
 
   useEffect(() => {
-    if (!wide || !litTools.length) {
+    if (!litTools.length) {
       setWiring({ key: "", wires: [] });
       return;
     }
@@ -138,7 +140,7 @@ const Tech = () => {
       const { left, top, width, height } = nodes.current[name].getBoundingClientRect();
       return { left: left - board.left, top: top - board.top, bottom: top - board.top + height, width, height };
     };
-    setWiring({ key: activeKey, wires: routeWires(litTools, litPlaces, boxOf) });
+    setWiring({ key: activeKey, wires: routeWires(litTools, litPlaces, boxOf, !wide) });
     // litTools and litPlaces only change together with activeKey.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeKey, wide, boardSize]);
@@ -172,7 +174,7 @@ const Tech = () => {
           The tools behind my projects and jobs.{" "}
           {wide
             ? "Point at a tool to see where I used it, or at a project to see what it was built with."
-            : "Tap a tool to see where I used it."}
+            : "Tap a tool to see where I used it, or tap a project to open it."}
         </p>
         {wide && !reducedMotion && (
           <button
@@ -188,7 +190,7 @@ const Tech = () => {
 
       <div
         ref={boardRef}
-        className={`relative mt-12 lg:grid lg:grid-cols-[minmax(0,1fr)_246px] lg:gap-x-[96px] ${moving ? "" : "model-paused"}`}
+        className={`relative mt-7 lg:mt-12 grid grid-cols-[132px_minmax(0,1fr)] gap-x-[34px] lg:grid-cols-[minmax(0,1fr)_246px] lg:gap-x-[96px] ${moving ? "" : "model-paused"}`}
       >
         <svg aria-hidden="true" className="absolute inset-0 w-full h-full overflow-visible pointer-events-none" fill="none">
           {wiring.wires.map((wire) => (
@@ -213,60 +215,62 @@ const Tech = () => {
           ))}
         </svg>
 
-        <div className="space-y-8 lg:space-y-7">
+        {/* Phones: the name of the lit tool stays in view while the board scrolls by. */}
+        <div className="lg:hidden col-span-2 sticky top-[76px] z-20 mb-5 h-12 pl-3 pr-1.5 flex items-center gap-2.5 rounded-xl border border-white/10 bg-[#0d0a20]/95">
+          {litTools[0] && (
+            <p className="flex items-center gap-2.5 min-w-0 text-white text-[15px] font-semibold whitespace-nowrap">
+              <LitIcon aria-hidden="true" className="w-6 h-6 shrink-0" style={{ color: litTools[0].color }} />
+              {litTools[0].name}
+              <span className="text-secondary font-normal">
+                in {litPlaces.length} {litPlaces.length === 1 ? "place" : "places"}
+              </span>
+            </p>
+          )}
+          {!reducedMotion && (
+            <button
+              type="button"
+              onClick={() => setPlaying((on) => !on)}
+              aria-label={playing ? "Pause the wiring animation" : "Play the wiring animation"}
+              className="ml-auto shrink-0 px-3.5 h-9 rounded-lg bg-white/10 text-white text-[14px]"
+            >
+              {playing ? "Pause" : "Play"}
+            </button>
+          )}
+        </div>
+
+        <div className="space-y-5 lg:space-y-7">
           {toolGroups.map((group) => {
-            const current = chosen[group.name] ?? group.tools[0].name;
             return (
               <div key={group.name} className="lg:grid lg:grid-cols-[100px_minmax(0,1fr)] lg:gap-x-4">
                 <h3 className="text-white font-bold text-[17px] leading-[26px] lg:pt-[9px]">{group.name}</h3>
-                <ul className="mt-4 lg:mt-0 flex flex-wrap gap-2.5 lg:gap-y-5">
+                <ul className="mt-2 lg:mt-0 flex flex-wrap gap-x-1.5 gap-y-4 lg:gap-2.5 lg:gap-y-5">
                   {group.tools.map((tool) => (
                     <li key={tool.name}>
                       <Tool
                         tool={tool}
-                        lit={wide ? litTools.includes(tool) : tool.name === current}
+                        lit={litTools.includes(tool)}
                         nodeRef={(node) => {
                           nodes.current[tool.name] = node;
                         }}
-                        aria-pressed={wide ? undefined : tool.name === current}
                         onClick={() => {
                           point("tool", tool.name);
-                          setChosen((all) => ({ ...all, [group.name]: tool.name }));
+                          if (!wide) release();
                         }}
                         {...(wide ? pointing("tool", tool.name) : {})}
                       />
                     </li>
                   ))}
                 </ul>
-                {/* All answers share one grid cell, so the page never jumps when one is picked. */}
-                <div className="lg:hidden mt-4 grid">
-                  {group.tools.map((tool) => (
-                    <p
-                      key={tool.name}
-                      className={`[grid-area:1/1] text-secondary text-[15px] leading-[26px] ${
-                        tool.name === current ? "" : "invisible"
-                      }`}
-                    >
-                      Used in{" "}
-                      {tool.usedIn.map((name, i) => (
-                        <React.Fragment key={name}>
-                          {i > 0 && ", "}
-                          <PlaceLink name={name} className="text-white" />
-                        </React.Fragment>
-                      ))}
-                    </p>
-                  ))}
-                </div>
               </div>
             );
           })}
         </div>
 
-        <ul className="hidden lg:flex flex-col justify-between" aria-label="Projects and jobs">
+        <ul className="flex flex-col justify-between" aria-label="Projects and jobs">
           {places.map(({ name }) => {
             const lit = litPlaces.includes(name);
             return (
-              <li key={name} className="relative z-10 flex items-center gap-4" {...pointing("place", name)}>
+              <li key={name} className="relative z-10 flex items-center gap-2.5 lg:gap-4" {...(wide ? pointing("place", name) : {})}>
                 <span
                   ref={(node) => {
                     nodes.current[name] = node;
@@ -282,7 +286,7 @@ const Tech = () => {
                 />
                 <PlaceLink
                   name={name}
-                  className={`py-1 text-[15px] leading-[24px] font-medium transition-colors duration-300 ${
+                  className={`py-1 text-[13px] leading-[17px] lg:text-[15px] lg:leading-[24px] font-medium transition-colors duration-300 ${
                     lit ? "text-white" : "text-secondary"
                   }`}
                 />

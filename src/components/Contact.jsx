@@ -76,10 +76,10 @@ const Contact = () => {
   };
 
   return (
-    <div className="xl:mt-12 flex xl:flex-row flex-col-reverse gap-10 overflow-hidden">
+    <div className="xl:mt-12 flex xl:flex-row flex-col gap-4 sm:gap-10 overflow-hidden">
       <motion.div
         variants={slideIn("left", "tween", 0.2, 1)}
-        className="flex-[0.75] bg-black-100 p-8 rounded-2xl"
+        className="flex-[0.75] bg-black-100 p-5 sm:p-8 rounded-2xl"
       >
         <p className={styles.sectionSubText}>Get in touch</p>
         <h2
@@ -91,11 +91,11 @@ const Contact = () => {
         <form
           ref={formRef}
           onSubmit={handleSubmit}
-          className="mt-12 flex flex-col gap-8"
+          className="mt-6 sm:mt-12 flex flex-col gap-5 sm:gap-8"
           aria-label="Contact form"
         >
           <label className="flex flex-col">
-            <span className="text-white font-medium mb-4">Your Name</span>
+            <span className="text-white font-medium mb-2 sm:mb-4">Your Name</span>
             <input
               type="text"
               name="name"
@@ -104,11 +104,11 @@ const Contact = () => {
               placeholder="What's your name?"
               autoComplete="name"
               required
-              className="bg-tertiary py-4 px-6 placeholder:text-secondary text-white rounded-lg outline-none border-none font-medium focus-visible:ring-2 focus-visible:ring-teal-400"
+              className="bg-tertiary py-3 px-4 sm:py-4 sm:px-6 placeholder:text-secondary text-white rounded-lg outline-none border-none font-medium focus-visible:ring-2 focus-visible:ring-teal-400"
             />
           </label>
           <label className="flex flex-col">
-            <span className="text-white font-medium mb-4">Your Email</span>
+            <span className="text-white font-medium mb-2 sm:mb-4">Your Email</span>
             <input
               type="email"
               name="email"
@@ -117,11 +117,11 @@ const Contact = () => {
               placeholder="What's your email address?"
               autoComplete="email"
               required
-              className="bg-tertiary py-4 px-6 placeholder:text-secondary text-white rounded-lg outline-none border-none font-medium focus-visible:ring-2 focus-visible:ring-teal-400"
+              className="bg-tertiary py-3 px-4 sm:py-4 sm:px-6 placeholder:text-secondary text-white rounded-lg outline-none border-none font-medium focus-visible:ring-2 focus-visible:ring-teal-400"
             />
           </label>
           <label className="flex flex-col">
-            <span className="text-white font-medium mb-4">Your Message</span>
+            <span className="text-white font-medium mb-2 sm:mb-4">Your Message</span>
             <textarea
               rows={7}
               name="message"
@@ -129,7 +129,7 @@ const Contact = () => {
               onChange={handleChange}
               placeholder="What's your message?"
               required
-              className="bg-tertiary py-4 px-6 placeholder:text-secondary text-white rounded-lg outline-none border-none font-medium focus-visible:ring-2 focus-visible:ring-teal-400"
+              className="h-32 sm:h-auto bg-tertiary py-3 px-4 sm:py-4 sm:px-6 placeholder:text-secondary text-white rounded-lg outline-none border-none font-medium focus-visible:ring-2 focus-visible:ring-teal-400"
             />
           </label>
 
@@ -146,7 +146,7 @@ const Contact = () => {
 
       <motion.div
         variants={slideIn("right", "tween", 0.2, 1)}
-        className="xl:flex-1 xl:h-auto md:h-[550px] h-[350px]"
+        className="earth-box xl:flex-1 xl:h-auto md:h-[550px] h-[300px]"
       >
         <Suspense fallback={null}>
           <EarthCanvas />

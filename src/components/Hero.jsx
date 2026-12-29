@@ -22,6 +22,15 @@ import {
 // three.js is heavy - load the hero canvas as a separate chunk.
 const LineFollower = lazy(() => import("./canvas/LineFollower"));
 
+const SOCIALS = [
+  { Icon: BsLinkedin, label: "LinkedIn profile (opens in a new tab)", url: "https://www.linkedin.com/in/alexander-maiso/", hover: "hover:text-[#0e76a8]" },
+  { Icon: BsGithub, label: "GitHub profile (opens in a new tab)", url: "https://github.com/alex143061", hover: "hover:text-[#c9d1d9]" },
+  { Icon: BsTwitter, label: "X (Twitter) profile (opens in a new tab)", url: "https://x.com/IamAlex84766006", hover: "hover:text-[#1DA1F2]" },
+  { Icon: BsDiscord, label: "Discord server (opens in a new tab)", url: "https://discord.com/channels/@dffs221", hover: "hover:text-[#5865F2]" },
+  { Icon: BsInstagram, label: "Instagram profile (opens in a new tab)", url: "https://www.instagram.com/iamaleaxs", hover: "hover:text-[#E1306C]" },
+  { Icon: BsFacebook, label: "Facebook profile (opens in a new tab)", url: "https://www.facebook.com/alexander.beltran.713950", hover: "hover:text-[#1877F2]" },
+];
+
 const Hero = () => {
   const [playing, setPlaying] = useState(true);
   const reducedMotion = useReducedMotion();
@@ -44,9 +53,9 @@ const Hero = () => {
   });
 
   return (
-    <section className="relative w-full h-screen mx-auto z-50">
+    <section className="relative w-full h-screen supports-[height:100svh]:h-[100svh] mx-auto z-50">
       <div
-        className={`${styles.paddingX} absolute inset-0 top-[120px] max-w-7xl mx-auto flex flex-row items-start gap-5 z-[60] pointer-events-none`}
+        className={`${styles.paddingX} absolute inset-0 top-[92px] sm:top-[120px] max-w-7xl mx-auto flex flex-row items-start gap-5 z-[60] pointer-events-none`}
       >
         <div className="flex flex-col justify-center items-center mt-5">
           <div className="w-5 h-5 rounded-full animate-text bg-gradient-to-r from-teal-500 via-purple-500 to-orange-500"></div>
@@ -106,8 +115,8 @@ const Hero = () => {
           <div className="text-[14px] leading-[20px] sm:text-[15px] sm:leading-[23px] text-secondary">
             <p>
               <span className="text-white font-semibold">I built this robot.</span>{" "}
-              <span className="[@media(hover:none)]:hidden">Move your mouse to lead its 3D copy, or scroll and it follows you.</span>
-              <span className="hidden [@media(hover:none)]:inline">Tap the floor to lead its 3D copy, or scroll and it follows you.</span>
+              <span className="[@media(hover:none)]:hidden">Move your mouse to lead its 3D copy.</span>
+              <span className="hidden [@media(hover:none)]:inline">Tap the floor to lead its 3D copy.</span>
             </p>
             {!reducedMotion && (
               <button
@@ -143,90 +152,23 @@ const Hero = () => {
         </a>
       </div>
 
-      <div className="absolute right-2 sm:right-5 top-1/2 -translate-y-1/2 flex flex-col gap-3 sm:gap-5 items-center md:mt-10 mt-5 md:gap-12 [@media(max-height:480px)]:!gap-2 [@media(max-height:480px)]:!mt-0 z-[60]">
-        <a
-          href="https://www.linkedin.com/in/alexander-maiso/"
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="LinkedIn profile (opens in a new tab)"
-          className="rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-400"
-        >
-          <BsLinkedin
-            size={30}
-            aria-hidden="true"
-            className="icon transition-all duration-200 ease-out hover:-translate-y-0.5 hover:scale-110 hover:cursor-pointer hover:text-[#0e76a8]"
-          />
-        </a>
-
-        <a
-          href="https://github.com/alex143061"
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="GitHub profile (opens in a new tab)"
-          className="rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-400"
-        >
-          <BsGithub
-            size={30}
-            aria-hidden="true"
-            className="icon transition-all duration-200 ease-out hover:-translate-y-0.5 hover:scale-110 hover:cursor-pointer hover:text-[#c9d1d9]"
-          />
-        </a>
-
-        <a
-          href="https://x.com/IamAlex84766006"
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="X (Twitter) profile (opens in a new tab)"
-          className="rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-400"
-        >
-          <BsTwitter
-            size={30}
-            aria-hidden="true"
-            className="icon transition-all duration-200 ease-out hover:-translate-y-0.5 hover:scale-110 hover:cursor-pointer hover:text-[#1DA1F2]"
-          />
-        </a>
-
-        <a
-          href="https://discord.com/channels/@dffs221"
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="Discord server (opens in a new tab)"
-          className="rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-400"
-        >
-          <BsDiscord
-            size={30}
-            aria-hidden="true"
-            className="icon transition-all duration-200 ease-out hover:-translate-y-0.5 hover:scale-110 hover:cursor-pointer hover:text-[#5865F2]"
-          />
-        </a>
-
-        <a
-          href="https://www.instagram.com/iamaleaxs"
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="Instagram profile (opens in a new tab)"
-          className="rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-400"
-        >
-          <BsInstagram
-            size={30}
-            aria-hidden="true"
-            className="icon transition-all duration-200 ease-out hover:-translate-y-0.5 hover:scale-110 hover:cursor-pointer hover:text-[#E1306C]"
-          />
-        </a>
-
-        <a
-          href="https://www.facebook.com/alexander.beltran.713950"
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="Facebook profile (opens in a new tab)"
-          className="rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-400"
-        >
-          <BsFacebook
-            size={30}
-            aria-hidden="true"
-            className="icon transition-all duration-200 ease-out hover:-translate-y-0.5 hover:scale-110 hover:cursor-pointer hover:text-[#1877F2]"
-          />
-        </a>
+      {/* Phones show the icons in a row under the name, so they never cover the robot. */}
+      <div className="absolute z-[60] left-[52px] top-[calc(152px+22vw)] flex gap-0.5 -ml-2 sm:ml-0 sm:left-auto sm:right-5 sm:top-1/2 sm:-translate-y-1/2 sm:flex-col sm:items-center sm:gap-5 md:mt-10 md:gap-12 [@media(max-height:480px)]:sm:!gap-2 [@media(max-height:480px)]:!mt-0">
+        {SOCIALS.map(({ Icon, label, url, hover }) => (
+          <a
+            key={url}
+            href={url}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={label}
+            className="p-2 sm:p-0 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-400"
+          >
+            <Icon
+              aria-hidden="true"
+              className={`icon w-6 h-6 sm:w-[30px] sm:h-[30px] transition-all duration-200 ease-out hover:-translate-y-0.5 hover:scale-110 ${hover}`}
+            />
+          </a>
+        ))}
       </div>
     </section>
   );

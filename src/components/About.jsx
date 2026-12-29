@@ -138,12 +138,12 @@ const About = () => {
         Overview.
       </h2>
 
-      <div className="mt-8 grid gap-10 lg:grid-cols-[1fr_auto] lg:gap-16 items-end">
+      <div className="mt-6 sm:mt-8 grid gap-7 sm:gap-10 lg:grid-cols-[1fr_auto] lg:gap-16 items-end">
         <div>
-          <p className="text-white font-black text-[40px] leading-[44px] sm:text-[68px] sm:leading-[72px] tracking-tight max-w-[11em]">
+          <p className="text-white font-black text-[10vw] leading-[1.1] sm:text-[68px] sm:leading-[72px] tracking-tight max-w-[11em]">
             From the sensor to the screen.
           </p>
-          <p className="mt-6 text-secondary text-[17px] sm:text-[19px] leading-[30px] sm:leading-[32px] max-w-[36em]">
+          <p className="mt-5 sm:mt-6 text-secondary text-[16px] sm:text-[19px] leading-[27px] sm:leading-[32px] max-w-[36em]">
             I'm an IoT engineer, a full-stack developer and a <strong className="text-white font-semibold">CMS developer</strong>. I wire the device, connect it, store its data, write the logic and design the screen, so the whole product works as one. {liveCount} of my projects are live, and you can open them today.
           </p>
         </div>
@@ -165,28 +165,28 @@ const About = () => {
       </div>
 
       <div className="mt-14 sm:mt-20">
-        <div className="flex flex-col sm:flex-row sm:items-center gap-5 sm:gap-7">
+        <div className="grid grid-cols-[auto_1fr] items-center gap-x-4 sm:gap-x-7">
           <img
             src={wordpress}
             alt=""
-            className="w-16 h-16 sm:w-[88px] sm:h-[88px] shrink-0 rounded-full bg-white"
+            className="sm:row-span-2 w-14 h-14 sm:w-[88px] sm:h-[88px] shrink-0 rounded-full bg-white"
             loading="lazy"
             decoding="async"
             width="88"
             height="88"
           />
-          <div>
-            <h3 className="text-white font-bold text-[26px] leading-[32px] sm:text-[34px] sm:leading-[42px]">
+          <>
+            <h3 className="sm:self-end text-white font-bold text-[24px] leading-[30px] sm:text-[34px] sm:leading-[42px]">
               CMS developer since 2021
             </h3>
-            <p className="mt-2 text-secondary text-[16px] sm:text-[17px] leading-[27px] max-w-[42em]">
+            <p className="col-span-2 sm:col-span-1 sm:self-start mt-3 sm:mt-2 text-secondary text-[16px] sm:text-[17px] leading-[26px] sm:leading-[27px] max-w-[42em]">
               I build online stores, course platforms and company websites in WordPress, with WooCommerce, Elementor Pro and Tutor LMS. When a plugin can't do the job, I write the PHP myself. These {wordpressProjects.length} are live:
             </p>
-          </div>
+          </>
         </div>
         <ul className="mt-7 -mx-6 px-6 sm:mx-0 sm:px-0 flex lg:grid lg:grid-cols-5 gap-4 overflow-x-auto lg:overflow-visible snap-x scroll-px-6 sm:scroll-px-0 pb-3">
           {wordpressProjects.map((project) => (
-            <li key={project.name} className="w-[270px] lg:w-auto shrink-0 snap-start">
+            <li key={project.name} className="w-[220px] sm:w-[270px] lg:w-auto shrink-0 snap-start">
               <a href={`#${projectId(project)}`} className="group block">
                 <span className="block overflow-hidden rounded-lg">
                   <img
@@ -206,7 +206,7 @@ const About = () => {
         </ul>
       </div>
 
-      <div ref={stageRef} className="mt-10 grid lg:grid-cols-[5fr_7fr] gap-4 lg:gap-8 items-center">
+      <div ref={stageRef} className="mt-4 sm:mt-10 grid lg:grid-cols-[5fr_7fr] gap-4 lg:gap-8 items-center">
         <div className="lg:order-2 min-w-0 -mx-6 sm:mx-0 overflow-hidden sm:overflow-visible">
           <StackModel
             shot={shot}

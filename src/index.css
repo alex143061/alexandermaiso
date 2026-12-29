@@ -772,28 +772,39 @@ nav {
 }
 
 /* Hero: the 3D robot. The canvas always fills the first screen, also where other canvases are kept small. */
-/* The big robot fades out while the one on the page takes over (see PageRobot.jsx). */
-.hero-canvas-overlay {
-  opacity: calc(1 - var(--robot-out, 0));
-}
-
-.page-track-start {
-  opacity: var(--robot-out, 0);
-}
-
 .hero-robot {
   animation: hero-robot-in 0.8s ease-out both;
 }
 
-.hero-robot canvas,
-.page-robot canvas {
+.hero-robot canvas {
   max-width: none !important;
   max-height: none !important;
 }
 
-.page-robot canvas {
+/* Contact: the globe stays inside its own box, also on a phone. */
+.earth-box canvas {
   width: 100% !important;
   height: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
+}
+
+/* Projects: a picked project slides into place. */
+@keyframes project-in {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: none; }
+}
+
+.project-in {
+  animation: project-in 0.45s ease-out;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 @keyframes hero-robot-in {

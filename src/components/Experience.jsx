@@ -15,9 +15,12 @@ const FIELD_COLORS = {
   data: "#fb923c",
 };
 
-const linkClass = "inline-block py-1 text-white text-[15px] font-semibold underline underline-offset-4 hover:no-underline";
+const linkClass = "inline-block py-1.5 lg:py-1 text-white text-[14px] lg:text-[15px] font-semibold underline underline-offset-4 hover:no-underline";
 
-const Role = ({ role, reached }) => {
+const Role = ({ role, reached, startOpen }) => {
+  // Phones keep the details folded, so all jobs fit in a few screens. Wide screens always show them.
+  const [open, setOpen] = useState(startOpen);
+  const detailsId = `${jobId(role)}-details`;
   const color = FIELD_COLORS[role.field];
 
   return (
@@ -36,48 +39,66 @@ const Role = ({ role, reached }) => {
       </p>
 
       <div>
-        <h3 className="text-white font-bold text-[26px] leading-[34px] sm:text-[30px] sm:leading-[36px]">{role.company}</h3>
+        <h3 className="text-white font-bold text-[24px] leading-[31px] sm:text-[30px] sm:leading-[36px]">{role.company}</h3>
         <p className="mt-1 text-secondary text-[16px] leading-[25px]">
           <span className="text-white font-semibold">{role.title}</span>, {role.place}
         </p>
-        <p className="mt-4 text-white-100 text-[17px] leading-[27px] max-w-[38em]">{role.summary}</p>
-        <ul className="mt-4 space-y-1.5 text-secondary text-[15px] leading-[24px] max-w-[42em]">
-          {role.points.map((point) => (
-            <li key={point} className="flex gap-3">
-              <span aria-hidden="true" className="mt-[11px] w-3 h-[2px] shrink-0" style={{ background: color }} />
-              {point}
-            </li>
-          ))}
-        </ul>
-        <div className="mt-5">
-          <Tags tags={role.tools} />
-        </div>
-        {(role.project || role.site) && (
-          <div className="mt-4 flex flex-wrap gap-x-6">
-            {role.project && (
-              <a
-                href={`#${projectId({ name: role.project })}`}
-                className={linkClass}
-                style={{ textDecorationColor: color }}
-                aria-label={`See the ${role.project} project`}
-              >
-                See the project
-              </a>
-            )}
-            {role.site && (
-              <a
-                href={role.site}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={linkClass}
-                style={{ textDecorationColor: color }}
-                aria-label={`Visit the ${role.company} website (opens in a new tab)`}
-              >
-                Visit website ↗
-              </a>
-            )}
+        <p className="mt-3 lg:mt-4 text-white-100 text-[16px] leading-[25px] lg:text-[17px] lg:leading-[27px] max-w-[38em]">{role.summary}</p>
+        <div
+          id={detailsId}
+          className={`grid transition-[grid-template-rows,visibility] duration-500 lg:visible lg:grid-rows-[1fr] ${
+            open ? "visible grid-rows-[1fr]" : "invisible grid-rows-[0fr]"
+          }`}
+        >
+          <div className="overflow-hidden">
+            <ul className="mt-4 space-y-1.5 text-secondary text-[15px] leading-[24px] max-w-[42em]">
+              {role.points.map((point) => (
+                <li key={point} className="flex gap-3">
+                  <span aria-hidden="true" className="mt-[11px] w-3 h-[2px] shrink-0" style={{ background: color }} />
+                  {point}
+                </li>
+              ))}
+            </ul>
+            <div className="mt-5">
+              <Tags tags={role.tools} />
+            </div>
           </div>
-        )}
+        </div>
+        <div className={`mt-2 lg:mt-4 flex flex-wrap gap-x-4 lg:gap-x-6 ${role.project || role.site ? "" : "lg:hidden"}`}>
+          <button
+            type="button"
+            onClick={() => setOpen((on) => !on)}
+            aria-expanded={open}
+            aria-controls={detailsId}
+            aria-label={`${open ? "Hide" : "Show"} details of ${role.company}`}
+            className={`lg:hidden ${linkClass}`}
+            style={{ textDecorationColor: color }}
+          >
+            {open ? "Less" : "Details"}
+          </button>
+          {role.project && (
+            <a
+              href={`#${projectId({ name: role.project })}`}
+              className={linkClass}
+              style={{ textDecorationColor: color }}
+              aria-label={`See the ${role.project} project`}
+            >
+              See the project
+            </a>
+          )}
+          {role.site && (
+            <a
+              href={role.site}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={linkClass}
+              style={{ textDecorationColor: color }}
+              aria-label={`Visit the ${role.company} website (opens in a new tab)`}
+            >
+              Visit website ↗
+            </a>
+          )}
+        </div>
       </div>
     </li>
   );
@@ -130,7 +151,7 @@ const Experience = () => {
         I started by checking LiDAR data for self-driving cars. Today I build online stores, learning platforms and IoT systems for companies in Canada and the Philippines.
       </p>
 
-      <div ref={listRef} className="relative mt-14">
+      <div ref={listRef} className="relative mt-9 lg:mt-14">
         <div aria-hidden="true" className="absolute left-[11px] lg:left-[253px] top-2 bottom-0 w-[2px] bg-white/15">
           <motion.div
             className="w-full h-full"
@@ -140,9 +161,9 @@ const Experience = () => {
             }}
           />
         </div>
-        <ol className="space-y-16 lg:space-y-20">
+        <ol className="space-y-9 lg:space-y-20">
           {experiences.map((role, index) => (
-            <Role key={`${role.company}-${role.date}`} role={role} reached={reducedMotion || index < reachedCount} />
+            <Role key={`${role.company}-${role.date}`} role={role} reached={reducedMotion || index < reachedCount} startOpen={index === 0} />
           ))}
         </ol>
       </div>
